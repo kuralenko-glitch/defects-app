@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Дефекты вилл</title>
+<meta name="theme-color" content="#14171a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Дефекты">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* VOICE: site tool — blunt, fast, thumb-first, no decoration
+   IDEA: an inspector's punch-list clipboard: villa tag, checklist rows, red flags
+   PICTURE: the working list itself; villa tags like stencilled plates
+   COLOUR and TYPE: asphalt ink, white, safety orange for defects, green for OK; system sans
+   LAYOUT: sticky header, one column, big bottom action button */
+:root{color-scheme:light dark;--bg:light-dark(#eceef1,#0e1012);--card:light-dark(#fff,#191c20);--ink:light-dark(#14171a,#eceef0);--mute:light-dark(#5b646e,#98a1ab);--line:light-dark(#d8dce1,#2a2f36);--acc:#ff5a1f;--ok:#1d9a52;--warn:#d99a00;--bad:#e2312c;--head:#14171a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Thai",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hide{display:none!important}
+.mute{color:var(--mute)}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--head);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px}
+.top h1{font-size:19px;margin:0;flex:1;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1 small{display:block;font-size:12px;font-weight:400;color:#aab2bb}
+.ib{min-width:44px;height:44px;border:0;border-radius:10px;background:#2a2f36;color:#fff;font-size:15px;padding:0 10px}
+.net{font-size:12px;padding:6px 14px;background:var(--warn);color:#000}
+main{max-width:760px;margin:0 auto;padding:14px 14px calc(110px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;height:56px;border:0;background:none;font-size:15px;color:var(--mute);font-weight:600}
+.tabs button.on{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+</style>
+<header class="top" id="top">
+  <button class="ib hide" id="back" aria-label="Назад">‹</button>
+  <h1 id="ttl">Дефекты вилл</h1>
+  <button class="ib hide" id="syncBtn" aria-label="Обновить">⟳</button>
+  <button class="ib" id="langBtn">EN</button>
+</header>
+<div class="net hide" id="net"></div>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.field{display:block;margin:0 0 14px}
+.field span{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.in{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:16px}
+textarea.in{min-height:84px;resize:vertical}
+.btn{min-height:50px;border:0;border-radius:12px;padding:0 18px;font-weight:700;font-size:16px;background:var(--ink);color:var(--bg);width:100%}
+.btn.acc{background:var(--acc);color:#fff}.btn.ok{background:var(--ok);color:#fff}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.note{font-size:13px;color:var(--mute);margin:12px 0 0}
+.err{color:var(--bad);font-size:14px;margin:8px 0 0;min-height:1em}
+</style>
+<section id="vLogin" class="hide">
+  <div class="card" style="margin-top:8vh">
+    <h2 style="margin:0 0 16px;font-size:26px" data-t="login">Вход</h2>
+    <label class="field"><span data-t="name">Имя</span><select class="in" id="lgName"></select></label>
+    <label class="field"><span data-t="pin">PIN-код</span><input class="in" id="lgPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8"></label>
+    <button class="btn acc" id="lgGo" data-t="enter">Войти</button>
+    <p class="err" id="lgErr"></p>
+    <p class="note" id="lgDemo"></p>
+  </div>
+</section>
+
+<style>
+.search{display:flex;gap:8px;margin-bottom:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.chip{flex:none;min-height:38px;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:0 14px;font-size:14px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.vc{position:relative;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px;min-height:112px;display:flex;flex-direction:column;gap:6px}
+.plate{font:800 28px/1 -apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.02em}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:3px 7px;align-self:flex-start}
+.b-Build{background:light-dark(#e3e7ec,#2a3038);color:var(--ink)}
+.b-Acceptance{background:#ffe2d4;color:#9a2f00}
+.b-Handed{background:#d6f2e1;color:#0d6a35}
+.cnt{margin-top:auto;font-size:13px;color:var(--mute)}
+.cnt b{color:var(--bad);font-size:18px}
+.sample{font-size:12px;color:var(--mute);margin:12px 0 0}
+</style>
+<section id="vVillas" class="hide">
+  <div class="search"><input class="in" id="q" type="search" data-tp="search" placeholder="Поиск виллы"></div>
+  <div class="chips" id="stageChips"></div>
+  <div class="vgrid" id="vgrid"></div>
+  <p class="sample hide" id="sampleNote" data-t="sample"></p>
+</section>
+
+<style>
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
+.seg button{min-height:44px;border:0;border-radius:9px;background:none;font-weight:700;color:var(--mute)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.dl{display:flex;flex-direction:column;gap:8px}
+.dc{display:flex;gap:12px;align-items:stretch;text-align:left;width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px}
+.th{flex:none;width:76px;height:76px;border-radius:8px;background:var(--bg) center/cover no-repeat;display:grid;place-items:center;color:var(--mute);font-size:22px}
+.dc .tx{flex:1;display:flex;flex-direction:column;gap:3px;padding:2px 0}
+.dc .d1{font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dc .d2{font-size:12px;color:var(--mute)}
+.st{font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;align-self:flex-start}
+.s-Check{background:#fde0df;color:#a3120e}.s-Check.fx{background:#fff0c2;color:#7a5500}.s-In{background:#dbe7ff;color:#1a3fa0}.s-Done{background:#d6f2e1;color:#0d6a35}.s-Cancelled{background:light-dark(#e3e7ec,#2a3038);color:var(--mute)}
+.resp{font-size:12px;font-weight:700}.resp.tbd{color:var(--bad)}
+.empty{text-align:center;color:var(--mute);padding:34px 10px}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(68px + env(safe-area-inset-bottom));z-index:16;width:min(520px,calc(100% - 28px));min-height:56px;border:0;border-radius:16px;background:var(--acc);color:#fff;font-size:18px;font-weight:800;box-shadow:0 8px 24px rgba(255,90,31,.35)}
+.lnk{background:none;border:0;color:var(--acc);font-weight:600;padding:12px 0;min-height:44px}
+</style>
+<section id="vVilla" class="hide">
+  <div class="seg" id="seg"><button data-mode="build" data-t="build">Стройка</button><button data-mode="accept" data-t="accept">Приёмка</button></div>
+  <div id="pBuild">
+    <div class="dl" id="buildList"></div>
+    <button class="lnk" id="toggleClosed"></button>
+  </div>
+  <div id="pAccept"></div>
+</section>
+
+<style>
+.prog{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.prog i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.sec{border:1px solid var(--line);background:var(--card);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.sec>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px;min-height:54px;font-weight:700;cursor:pointer}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary .sn{flex:1}
+.sec>summary .sp{font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.sec>summary .sp.full{color:var(--ok)}
+.it{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+.it .il{line-height:1.35}
+.it .il em{font-style:normal;color:var(--bad);font-weight:700;font-size:13px;margin-left:6px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tri button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:700;font-size:14px}
+.tri .on.v-ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.tri .on.v-defect{background:var(--bad);color:#fff;border-color:var(--bad)}
+.tri .on.v-na{background:var(--mute);color:#fff;border-color:var(--mute)}
+.idl{display:flex;flex-direction:column;gap:6px}
+.tails{border:2px dashed var(--acc);border-radius:12px;padding:12px;margin-bottom:12px}
+.tails h3{margin:0 0 4px;font-size:16px}
+.fin{margin-top:16px}
+.why{font-size:14px;color:var(--bad);margin:8px 0 0}
+</style>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.tile b{display:block;font-size:clamp(26px,7vw,34px);line-height:1.1}
+.tile span{font-size:13px;color:var(--mute)}
+h2.h{font-size:18px;margin:18px 0 10px}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) 1fr 2.5em;gap:8px;align-items:center;font-size:14px}
+.bar .tr{height:14px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--bad)}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--mute);font-weight:600}
+tr.click{cursor:pointer}
+</style>
+<section id="vSummary" class="hide"></section>
+
+<style>
+.ov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+.sh{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+.sh h3{margin:0 0 4px;font-size:20px}
+.ctx{font-size:13px;color:var(--mute);margin:0 0 12px}
+.pick{display:flex;align-items:center;justify-content:center;gap:10px;min-height:150px;border:2px dashed var(--line);border-radius:12px;background:var(--bg) center/contain no-repeat;margin-bottom:14px;font-weight:700;color:var(--mute);cursor:pointer;position:relative}
+.pick.has{border-style:solid;min-height:220px;color:transparent}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.big{width:100%;border-radius:12px;display:block;margin-bottom:12px;background:var(--bg)}
+.meta{font-size:13px;color:var(--mute);margin:0 0 12px;line-height:1.6}
+.toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;max-width:90vw}
+</style>
+<div id="ov" class="ov hide"><div class="sh" id="sh"></div></div>
+<div id="toast" class="toast hide"></div>
+<nav class="tabs hide" id="tabs"><button data-tab="villas" data-t="villas">Виллы</button><button data-tab="summary" data-t="summary">Сводка</button><button data-tab="logout" data-t="logout">Выйти</button></nav>
+<button class="fab hide" id="fab"></button>
+
+<script>
+{
+/* ===== Настройка: URL веб-приложения Google Apps Script. Пусто = демо-режим ===== */
+const API_URL = "https://script.google.com/macros/s/AKfycbz6fPa43GKA3p-rnbar5WzQa2ulKbfS0eB6Hfbe7Mn9S_VAXk_jkUQMqmex7GgTqhEV/exec";
+const DEMO = !API_URL || API_URL.indexOf('__') === 0;
+const CL = {"sections": [["site", "Site & landscaping", "Территория и благоустройство"], ["struct", "Facade", "Фасад"], ["roof", "Roof", "Кровля"], ["openings", "Windows & doors", "Окна и двери"], ["interior", "Interior finishes", "Внутренняя отделка"], ["wet", "Bathrooms & plumbing", "Санузлы и сантехника"], ["elec", "Electrical", "Электрика"], ["lowv", "Low voltage & security", "Слаботочка"], ["hvac", "AC & ventilation", "Кондиционирование и вентиляция"], ["kitchen", "Kitchen", "Кухня"], ["pool", "Pool & terrace", "Бассейн и терраса"]], "items": [["site", "Storm drainage & gullies clear, water drains away", "Ливнёвка и трапы чистые, вода уходит"], ["site", "Fence painted, surface even", "Забор окрашен и имеет ровную поверхность"], ["site", "Gates installed, painted, working", "Ворота выполнены, окрашены, исправны"], ["site", "Landscaping & irrigation complete, edging installed", "Озеленение и полив завершены, установлена бортовая полоса"], ["site", "Outdoor lighting working", "Наружное освещение работает"], ["site", "Hard surfaces free of cracks & chips (stamped concrete, walkway)", "Твёрдые покрытия выполнены без трещин и сколов (штампованный бетон, прогулочная тропа)"], ["site", "Gravel fill laid over geotextile", "Подсыпка гравием выполнена с укладкой геотекстиля"], ["site", "Site cleared of debris & materials", "Территория очищена от мусора и материалов"], ["struct", "External walls: no cracks, plaster & paint even", "Наружные стены: без трещин, штукатурка и окраска ровные"], ["struct", "Facade tiles installed, no chips, grouting done properly", "Фасадная плитка выполнена, сколов нет, затирка швов выполнена качественно"], ["struct", "Terrace glass railings installed & properly fixed", "Стеклянные ограждения террас выполнены и закреплены должным образом"], ["roof", "Roof waterproofing done, covers the whole area", "Водозащита кровли выполнена и покрывает всю площадь"], ["roof", "Flashings & parapets sealed", "Примыкания и парапеты загерметизированы"], ["roof", "Gutters & downpipes fixed, connected to drainage, outlet grates fitted", "Водостоки и трубы закреплены, подключены к ливнёвке, установлены сетки в ливневые воронки"], ["roof", "Lightning protection installed & connected to earthing, joints done properly", "Молниезащита установлена и подключена к заземлению, соединения выполнены качественно"], ["roof", "Roof equipment (AC units, solar, tanks) fixed", "Оборудование на кровле (кондиционеры, солнечные панели, баки) закреплено"], ["roof", "No leaks: ceilings checked after rain or water test", "Протечек нет: потолки проверены после дождя или пролива"], ["openings", "Windows open & close smoothly, locks work, frame drainage channels clear, seals fitted without defects", "Окна открываются и закрываются плавно, замки работают, дренажные каналы в профиле чистые, уплотнительные резинки установлены без дефектов"], ["openings", "Frames & glass free of scratches and other damage", "Профиль и стёкла не имеют царапин и иных повреждений"], ["openings", "Sliding doors run smoothly, stoppers fitted", "Раздвижные двери ходят плавно, стопоры установлены"], ["openings", "Entrance door: lock & hardware working", "Входная дверь: замок, фурнитура исправны"], ["openings", "Internal doors: even gaps, door stops, open & close without issues", "Межкомнатные двери: ровные зазоры, стопоры, открывание и закрывание без проблем"], ["openings", "Blinds & curtains installed, sizes correct", "Жалюзи и шторы установлены, размеры соответствуют"], ["interior", "Walls smooth, no cracks, paint even", "Стены ровные, без трещин, окраска равномерная"], ["interior", "Ceilings: no cracks, stains or sagging", "Потолки: без трещин, пятен и провисаний"], ["interior", "Floor tiles level, no hollow tiles, grout full", "Плитка пола ровная, без пустот, швы заполнены"], ["interior", "Wooden floors: no hollows or visible damage", "Деревянные полы без пустот и видимых повреждений"], ["interior", "Skirting & trims fixed, joints clean", "Плинтусы и наличники закреплены, стыки чистые"], ["interior", "Internal stairs & handrails: fixing, finish", "Внутренние лестницы и перила: крепление, отделка"], ["interior", "Built-in wardrobes & joinery: open & close properly, even gaps, no scratches", "Встроенные шкафы и столярка: открывание и закрывание исправно, зазоры ровные, царапин нет"], ["interior", "Final cleaning done", "Финальная уборка выполнена"], ["wet", "Water supply: good pressure, no leaks, hot water running", "Водоснабжение: напор хороший, протечек нет, горячая вода идёт"], ["wet", "Toilets, basins, showers fixed & sealed", "Унитазы, раковины, души закреплены и загерметизированы"], ["wet", "Floor falls to drains, no standing water", "Уклоны пола к трапам, вода не стоит"], ["wet", "Shower waterproofing tested", "Гидроизоляция в душевых проверена"], ["wet", "Water heater & pump working", "Водонагреватель и насос работают"], ["wet", "Septic / sewer connected, no smell", "Септик / канализация подключены, запаха нет"], ["elec", "Main board labelled, operation checked", "Главный щит промаркирован, работоспособность проверена"], ["elec", "All sockets & switches working, covers fixed", "Все розетки и выключатели работают, крышки закреплены"], ["elec", "All lights working, lighting circuits checked", "Всё освещение работает, группы освещения проверены"], ["elec", "Earthing measured, result recorded", "Заземление измерено, результат записан"], ["elec", "Electricity meter connected (PEA)", "Электросчётчик подключен (PEA)"], ["lowv", "Internet / TV / Wi-Fi points working", "Интернет / ТВ / Wi-Fi точки работают"], ["lowv", "Intercom / doorbell working", "Домофон / звонок работает"], ["lowv", "Smart home checked, all scenarios working", "Smart home проверен, все сценарии работают"], ["hvac", "AC units cool, remotes present", "Кондиционеры охлаждают, пульты на месте"], ["hvac", "Condensate drains: no leaks, correct discharge", "Дренаж конденсата: без протечек, отвод правильный"], ["hvac", "AC grilles installed", "Решётки кондиционеров установлены"], ["hvac", "Bathroom & kitchen exhaust fans working", "Вытяжки в санузлах и на кухне работают"], ["kitchen", "Cabinets & countertop fixed, undamaged", "Шкафы и столешница закреплены, без повреждений"], ["kitchen", "Kitchen cabinet doors adjusted, open & close properly, even gaps", "Дверцы фасада кухни отрегулированы, открывание и закрывание исправно, зазоры ровные"], ["kitchen", "Sink, tap & drain: no leaks", "Мойка, смеситель и слив: без протечек"], ["kitchen", "Appliances installed & working properly", "Техника установлена и работает исправно"], ["pool", "Pool shell & tiles: no cracks, no leaks", "Чаша и плитка бассейна: без трещин и протечек"], ["pool", "Pool equipment: pump, filter, lights working", "Оборудование бассейна: насос, фильтр, подсветка работают"], ["pool", "Sand wash finish done, no remarks", "Sandwash выполнен, замечаний нет"]]};
+
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const T={ru:{appName:'Дефекты вилл',login:'Вход',name:'Имя',pin:'PIN-код',enter:'Войти',badPin:'Неверное имя или PIN',
+demo:'Демо-режим: всё хранится только на этом устройстве. PIN для всех — 1111.',villas:'Виллы',summary:'Сводка',logout:'Выйти',search:'Поиск виллы',all:'Все',
+Build:'Стройка',Acceptance:'Приёмка','Handed over':'Сдана',build:'Стройка',accept:'Приёмка',Check:'Проверка','In progress':'В процессе',Done:'Выполнено',Cancelled:'Отменено',openN:'открытых',resp:'Ответственный',toWork:'В работу',fixedToCheck:'Исправлено → на проверку',returnWork:'Вернуть в работу',cancelD:'Отменить',fx:'исправлено',newD:'Новые, на проверке',awaitFix:'Исправлены, ждут приёмки',inWork:'В работе',byResp:'По ответственным',verifyNote:'Принять или отменить может автор или админ',
+addDefect:'+ Дефект',newDefect:'Новый дефект',takePhoto:'📷 Сфотографировать',desc:'Что не так',descPh:'Коротко: что и где',zone:'Где',save:'Сохранить',cancel:'Отмена',close:'Закрыть',
+needPhotoOrText:'Добавьте фото или описание',closeD:'Принять — выполнено',reopen:'Открыть снова',fixPhoto:'📷 Фото после исправления (необязательно)',
+comment:'Комментарий',moveTo:'Раздел приёмки',unsorted:'Без раздела',startAccept:'Начать приёмку',
+startAcceptHint:'Откроется чек-лист по разделам. Открытые дефекты стройки останутся в списке — их нужно закрыть до конца приёмки.',
+tails:'Хвосты со стройки',tailsHint:'Открытые дефекты со стройки. Закройте их или разнесите по разделам.',checked:'проверено',finish:'Завершить приёмку',
+cantFinish:'Пока нельзя завершить:',notChecked:'не проверено пунктов',openLeft:'не закрыто дефектов',finished:'Вилла сдана',ok:'Ок',defect:'Дефект',na:'Н/П',
+noDefects:'Дефектов нет',showClosed:'Показать выполненные и отменённые',hideClosed:'Скрыть выполненные',offline:'Нет связи: {n} изм. ждут отправки',saved:'Сохранено',
+total:'Всего дефектов',awaiting:'Ждут проверки',older14:'Открыты дольше 14 дней',inAccept:'Вилл на приёмке',bySection:'Открытые дефекты по разделам',byVilla:'По виллам',
+villa:'Вилла',progress:'Приёмка',noRight:'Нет прав для этого действия',reopenAccept:'Вернуть в приёмку',
+sample:'Демо-данные для примера. В рабочей версии виллы и люди берутся из Google-таблицы.',by:'Автор',fixedBy:'Исправил',closedBy:'Закрыл',
+role_admin:'Админ',role_builder:'Строитель',role_architect:'Архитектор',role_contractor:'Подрядчик',syncErr:'Ошибка связи с сервером',itemCtx:'Пункт чек-листа',
+zones:['Гостиная','Кухня','Спальня','Санузел','Терраса','Бассейн','Кровля','Фасад','Территория','Техпомещение','Другое'],days:'дн.'},
+en:{appName:'Villa Defects',login:'Sign in',name:'Name',pin:'PIN',enter:'Sign in',badPin:'Wrong name or PIN',
+demo:'Demo mode: data stays on this device only. PIN for everyone is 1111.',villas:'Villas',summary:'Summary',logout:'Sign out',search:'Find villa',all:'All',
+Build:'Construction',Acceptance:'Acceptance','Handed over':'Handed over',build:'Construction',accept:'Acceptance',Check:'Check','In progress':'In progress',Done:'Done',Cancelled:'Cancelled',openN:'open',resp:'Responsible',toWork:'Take into work',fixedToCheck:'Fixed → send for check',returnWork:'Back to work',cancelD:'Cancel',fx:'fixed',newD:'New, to check',awaitFix:'Fixed, awaiting acceptance',inWork:'In progress',byResp:'By responsible',verifyNote:'Only the author or an admin can accept or cancel',
+addDefect:'+ Defect',newDefect:'New defect',takePhoto:'📷 Take photo',desc:'What is wrong',descPh:'Short: what and where',zone:'Where',save:'Save',cancel:'Cancel',close:'Close',
+needPhotoOrText:'Add a photo or a description',closeD:'Accept — done',reopen:'Reopen',fixPhoto:'📷 Photo after fix (optional)',
+comment:'Comment',moveTo:'Acceptance section',unsorted:'No section',startAccept:'Start acceptance',
+startAcceptHint:'Opens the checklist by section. Open construction defects stay listed and must be closed before acceptance ends.',
+tails:'Leftovers from construction',tailsHint:'Open construction defects. Close them or assign them to sections.',checked:'checked',finish:'Finish acceptance',
+cantFinish:'Cannot finish yet:',notChecked:'items not checked',openLeft:'defects not closed',finished:'Villa handed over',ok:'OK',defect:'Defect',na:'N/A',
+noDefects:'No defects',showClosed:'Show done & cancelled',hideClosed:'Hide done',offline:'Offline: {n} changes waiting',saved:'Saved',
+total:'Total defects',awaiting:'Awaiting check',older14:'Open over 14 days',inAccept:'Villas in acceptance',bySection:'Open defects by section',byVilla:'By villa',
+villa:'Villa',progress:'Acceptance',noRight:'Not allowed for your role',reopenAccept:'Back to acceptance',
+sample:'Sample data for the demo. The live version takes villas and people from the Google Sheet.',by:'By',fixedBy:'Fixed by',closedBy:'Closed by',
+role_admin:'Admin',role_builder:'Builder',role_architect:'Architect',role_contractor:'Contractor',syncErr:'Server connection error',itemCtx:'Checklist item',
+zones:['Living','Kitchen','Bedroom','Bathroom','Terrace','Pool','Roof','Facade','Grounds','Plant room','Other'],days:'d'}};
+let lang=LS.get('lang','ru');
+const t=k=>(T[lang][k]!==undefined?T[lang][k]:(T.ru[k]!==undefined?T.ru[k]:k));
+const secName=id=>{const s=CL.sections.find(x=>x[0]===id);return s?(lang==='ru'?s[2]:s[1]):t('unsorted')};
+const ITEMS=[];{const c={};CL.items.forEach(x=>{c[x[0]]=(c[x[0]]||0)+1;ITEMS.push({id:x[0]+'-'+c[x[0]],s:x[0],en:x[1],ru:x[2]})})}
+const itemName=id=>{const i=ITEMS.find(x=>x.id===id);return i?(lang==='ru'?i.ru:i.en):''};
+
+/* ===== Данные ===== */
+let me=LS.get('me',null);
+let cache=LS.get('cache',null);
+let queue=LS.get('queue',[]);
+let users=LS.get('users',[]);
+const now=()=>new Date().toISOString();
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+function demoSeed(){
+  const d=(n)=>new Date(Date.now()-n*864e5).toISOString();
+  return {users:[{name:'Vladimir',role:'admin',pin:'1111'},{name:'Mhor',role:'builder',pin:'1111'},{name:'Architect',role:'architect',pin:'1111'},{name:'SLK',role:'contractor',pin:'1111'}],
+  villas:[{code:'A02',stage:'Build'},{code:'A05',stage:'Build'},{code:'B01',stage:'Acceptance'},{code:'B03',stage:'Handed over'},{code:'C02',stage:'Build'},{code:'C04',stage:'Build'}],
+  defects:[
+   {id:'s1',villa:'C02',created:d(18),author:'Mhor',stage:'Build',section:'',item:'',zone:t('zones')[3],text:'Плитка в душе бухтит у трапа',status:'In progress',resp:'SLK',photo:''},
+   {id:'s2',villa:'C02',created:d(6),author:'Vladimir',stage:'Build',section:'',item:'',zone:t('zones')[7],text:'Трещина в штукатурке над окном спальни',status:'Check',resp:'SLK',photo:'',fixedBy:'SLK',fixedAt:d(1)},
+   {id:'s3',villa:'C02',created:d(3),author:'Architect',stage:'Build',section:'',item:'',zone:t('zones')[4],text:'Ограждение террасы ниже 1,1 м',status:'Check',resp:'TBD',photo:''},
+   {id:'s4',villa:'B01',created:d(2),author:'Vladimir',stage:'Acceptance',section:'roof',item:'roof-4',zone:t('zones')[6],text:'Молниеприёмник не подключен к токоотводу',status:'In progress',resp:'SLK',photo:''},
+   {id:'s5',villa:'B01',created:d(25),author:'Mhor',stage:'Build',section:'',item:'',zone:t('zones')[1],text:'Скол на столешнице',status:'Check',resp:'TBD',photo:''},
+   {id:'s6',villa:'A02',created:d(9),author:'Mhor',stage:'Build',section:'',item:'',zone:t('zones')[8],text:'Не убран строительный мусор у забора',status:'Done',resp:'SLK',photo:'',closedBy:'Mhor',closedAt:d(2)}],
+  acc:{B01:{'site-1':{st:'ok'},'site-2':{st:'ok'},'site-3':{st:'ok'},'roof-1':{st:'ok'},'roof-4':{st:'defect'}}}};
+}
+if(DEMO){ if(!cache){const s=demoSeed();users=s.users;cache={villas:s.villas,defects:s.defects,acc:s.acc};LS.set('users',users);LS.set('cache',cache)} }
+const save=()=>{LS.set('cache',cache);if(!LS.set('queue',queue))toast('⚠ Память телефона заполнена — подключитесь к сети')};
+
+async function call(action,body){
+  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action},body||{}))});
+  const j=await r.json(); if(!j.ok) throw new Error(j.error||'error'); return j;
+}
+const auth=()=>({name:me&&me.name,pin:me&&me.pin});
+
+function apply(op){
+  if(op.t==='add') cache.defects.push(op.d);
+  if(op.t==='upd'){const d=cache.defects.find(x=>x.id===op.id); if(d) Object.assign(d,op.patch)}
+  if(op.t==='item'){(cache.acc[op.villa]=cache.acc[op.villa]||{})[op.item]=op.v}
+  if(op.t==='stage'){const v=cache.villas.find(x=>x.code===op.villa); if(v) v.stage=op.stage}
+}
+function doOp(op){apply(op); if(!DEMO) queue.push(op); save(); render(); flush()}
+
+let flushing=false;
+async function flush(){
+  if(DEMO||flushing) return; netBar();
+  if(!queue.length) return;
+  flushing=true;
+  try{ const batch=queue.slice(0,5); const j=await call('ops',{auth:auth(),ops:batch});
+    queue=queue.slice(batch.length); mergeServer(j.data); save(); render();
+    if(queue.length){flushing=false; return flush()} }
+  catch(e){ /* остаётся в очереди */ }
+  flushing=false; netBar();
+}
+function mergeServer(data){ // серверные данные + ещё не отправленные изменения поверх
+  cache={villas:data.villas,defects:data.defects,acc:data.acc}; queue.forEach(apply);
+}
+async function pull(){
+  if(DEMO) return;
+  try{ const j=await call('sync',{auth:auth()}); mergeServer(j.data); save(); render() }catch(e){ toast(t('syncErr')) }
+  netBar();
+}
+function netBar(){const n=$('net'); if(!DEMO&&queue.length){n.textContent=t('offline').replace('{n}',queue.length);n.classList.remove('hide')} else n.classList.add('hide')}
+addEventListener('online',flush);
+setInterval(()=>{ if(me&&!DEMO){ queue.length?flush():pull() } },60000);
+
+/* ===== Права ===== */
+const can=a=>{const r=me&&me.role; if(r==='contractor') return a==='add'||a==='fix'||a==='work'; return true};
+
+/* ===== Навигация ===== */
+let view=me?'villas':'login', villaCode=null, mode='build', showClosed=false, stageFilter='all';
+function go(v,code){view=v; if(code) villaCode=code; if(v==='villa'){const vv=villa(); mode=vv&&vv.stage!=='Build'?'accept':'build'} scrollTo(0,0); render()}
+const villa=()=>cache&&cache.villas.find(v=>v.code===villaCode);
+const vDefects=c=>cache.defects.filter(d=>d.villa===c);
+const isOpen=d=>d.status==='Check'||d.status==='In progress';
+const stCls=d=>'s-'+String(d.status||'').split(' ')[0]+(d.status==='Check'&&d.fixedBy?' fx':'');
+const stLbl=d=>t(d.status)+(d.status==='Check'&&d.fixedBy?' · '+t('fx'):'');
+const canVerify=d=>me&&(me.role==='admin'||(d.author===me.name&&me.role!=='contractor'));
+const respOpts=sel=>['TBD'].concat(users.map(u=>u.name)).map(n=>`<option value="${esc(n)}" ${n===(sel||'TBD')?'selected':''}>${esc(n)}</option>`).join('');
+const age=d=>Math.floor((Date.now()-new Date(d.created).getTime())/864e5);
+const photoUrl=p=>!p?'':(p.indexOf('data:')===0?p:'https://drive.google.com/thumbnail?id='+encodeURIComponent(p)+'&sz=w1000');
+const fmt=s=>{if(!s)return '';const d=new Date(s);return d.toLocaleDateString(lang==='ru'?'ru-RU':'en-GB',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString(lang==='ru'?'ru-RU':'en-GB',{hour:'2-digit',minute:'2-digit'})};
+
+function render(){
+  document.documentElement.lang=lang; $('langBtn').textContent=lang==='ru'?'EN':'RU';
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));
+  ['vLogin','vVillas','vVilla','vSummary'].forEach(id=>$(id).classList.add('hide'));
+  $('back').classList.toggle('hide',view!=='villa');
+  $('syncBtn').classList.toggle('hide',view==='login'||DEMO);
+  $('tabs').classList.toggle('hide',view==='login');
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(view==='villa'?'villas':view)));
+  $('fab').classList.add('hide');
+  if(view==='login') return rLogin();
+  if(!cache){$('ttl').textContent=t('appName');return}
+  if(view==='villas') rVillas();
+  if(view==='villa') rVilla();
+  if(view==='summary') rSummary();
+}
+
+function rLogin(){
+  $('vLogin').classList.remove('hide'); $('ttl').textContent=t('appName');
+  $('lgName').innerHTML=users.map(u=>`<option value="${esc(u.name)}">${esc(u.name)} · ${esc(t('role_'+u.role))}</option>`).join('');
+  $('lgDemo').textContent=DEMO?t('demo'):'';
+}
+async function loadUsers(){ if(DEMO) return; try{const j=await call('boot');users=j.data.users;LS.set('users',users);if(view==='login')rLogin()}catch(e){$('lgErr').textContent=t('syncErr')} }
+$('lgGo').onclick=async()=>{
+  const name=$('lgName').value, pin=$('lgPin').value.trim(); $('lgErr').textContent='';
+  if(DEMO){const u=users.find(u=>u.name===name&&u.pin===pin); if(!u){$('lgErr').textContent=t('badPin');return} me={name,role:u.role,pin}; LS.set('me',me); return go('villas')}
+  try{ const j=await call('login',{auth:{name,pin}}); me={name,role:j.data.role,pin}; LS.set('me',me); mergeServer(j.data.sync); save(); go('villas') }
+  catch(e){ $('lgErr').textContent=e.message==='auth'?t('badPin'):t('syncErr') }
+};
+
+function rVillas(){
+  $('vVillas').classList.remove('hide'); $('ttl').innerHTML=esc(t('villas'))+`<small>${esc(me.name)} · ${esc(t('role_'+me.role))}</small>`;
+  const stages=['all','Build','Acceptance','Handed over'];
+  $('stageChips').innerHTML=stages.map(s=>`<button class="chip ${stageFilter===s?'on':''}" data-stage="${s}">${esc(s==='all'?t('all'):t(s))}</button>`).join('');
+  const q=$('q').value.trim().toUpperCase();
+  const list=cache.villas.filter(v=>(stageFilter==='all'||v.stage===stageFilter)&&(!q||v.code.toUpperCase().includes(q)));
+  $('vgrid').innerHTML=list.map(v=>{const ds=vDefects(v.code);const o=ds.filter(isOpen).length,f=ds.filter(d=>d.status==='Check'&&d.fixedBy).length;
+    return `<button class="vc" data-villa="${esc(v.code)}"><span class="plate">${esc(v.code)}</span><span class="badge b-${esc(v.stage.split(' ')[0])}">${esc(t(v.stage))}</span>
+    <span class="cnt">${o?`<b>${o}</b> ${esc(t('openN'))}`:esc(t('noDefects'))}${f?` · ${f} ${esc(t('fx'))}`:''}</span></button>`}).join('')||`<div class="empty">—</div>`;
+  $('sampleNote').classList.toggle('hide',!DEMO);
+}
+
+function dCard(d){
+  const p=photoUrl(d.photo);
+  return `<button class="dc" data-def="${esc(d.id)}"><span class="th" style="${p?`background-image:url('${esc(p)}')`:''}">${p?'':'⚑'}</span>
+  <span class="tx"><span class="d1">${esc(d.text||'—')}</span><span class="d2">${esc(d.zone||'')}${d.zone?' · ':''}${esc(d.author)} · ${esc(fmt(d.created))}</span>
+  <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="st ${stCls(d)}">${esc(stLbl(d))}${isOpen(d)&&age(d)>=14?` · ${age(d)} ${esc(t('days'))}`:''}</span><span class="resp ${!d.resp||d.resp==='TBD'?'tbd':''}">→ ${esc(d.resp||'TBD')}</span></span></span></button>`;
+}
+
+function rVilla(){
+  const v=villa(); if(!v) return go('villas');
+  $('vVilla').classList.remove('hide'); $('ttl').innerHTML=`${esc(t('villa'))} ${esc(v.code)}<small>${esc(t(v.stage))}</small>`;
+  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
+  $('pBuild').classList.toggle('hide',mode!=='build'); $('pAccept').classList.toggle('hide',mode!=='accept');
+  const fab=$('fab');
+  if(mode==='build'){
+    const ds=vDefects(v.code).filter(d=>!d.item).sort((a,b)=>(!isOpen(a))-(!isOpen(b))||b.created.localeCompare(a.created));
+    const shown=showClosed?ds:ds.filter(isOpen);
+    $('buildList').innerHTML=shown.map(dCard).join('')||`<div class="empty">${esc(t('noDefects'))}</div>`;
+    const nc=ds.length-ds.filter(isOpen).length;
+    $('toggleClosed').textContent=nc?(showClosed?t('hideClosed'):t('showClosed')+' ('+nc+')'):''; $('toggleClosed').classList.toggle('hide',!nc);
+    fab.textContent=t('addDefect'); fab.classList.remove('hide'); fab.onclick=()=>addSheet({});
+  } else rAccept(v);
+}
+
+function rAccept(v){
+  const el=$('pAccept');
+  if(v.stage==='Build'){
+    el.innerHTML=`<div class="card"><p style="margin:0 0 14px">${esc(t('startAcceptHint'))}</p>${can('stage')?`<button class="btn acc" data-act="startAcc">${esc(t('startAccept'))}</button>`:''}</div>`;
+    return;
+  }
+  const acc=cache.acc[v.code]||{}, ds=vDefects(v.code);
+  const done=ITEMS.filter(i=>acc[i.id]&&acc[i.id].st).length;
+  const tails=ds.filter(d=>!d.item&&!d.section&&isOpen(d));
+  const openAll=ds.filter(isOpen).length;
+  let h=`<div class="card" style="margin-bottom:12px"><b>${done} / ${ITEMS.length}</b> <span class="mute">${esc(t('checked'))}</span>${openAll?` · <b style="color:var(--bad)">${openAll}</b> <span class="mute">${esc(t('openLeft'))}</span>`:''}<div class="prog"><i style="width:${Math.round(done/ITEMS.length*100)}%"></i></div></div>`;
+  if(tails.length) h+=`<div class="tails"><h3>${esc(t('tails'))} · ${tails.length}</h3><p class="note" style="margin:0 0 10px">${esc(t('tailsHint'))}</p><div class="dl">${tails.map(dCard).join('')}</div></div>`;
+  h+=CL.sections.map(([sid])=>{
+    const its=ITEMS.filter(i=>i.s===sid); const sd=its.filter(i=>acc[i.id]&&acc[i.id].st).length;
+    const secDefs=ds.filter(d=>d.section===sid&&!d.item);
+    const openInSec=ds.filter(d=>d.section===sid&&isOpen(d)).length;
+    return `<details class="sec" data-sec="${sid}" ${openSecs.has(sid)?'open':''}><summary><span class="sn">${esc(secName(sid))}</span>${openInSec?`<span class="st s-Check">${openInSec}</span>`:''}<span class="sp ${sd===its.length?'full':''}">${sd}/${its.length}</span></summary>
+    ${secDefs.length?`<div class="it"><div class="idl">${secDefs.map(dCard).join('')}</div></div>`:''}
+    ${its.map(i=>{const st=acc[i.id]&&acc[i.id].st;const idf=ds.filter(d=>d.item===i.id);const op=idf.filter(isOpen).length;
+      return `<div class="it"><div class="il">${esc(lang==='ru'?i.ru:i.en)}${op?`<em>⚑ ${op}</em>`:''}</div>
+      <div class="tri">${['ok','defect','na'].map(k=>`<button class="v-${k} ${st===k?'on':''}" data-item="${i.id}" data-v="${k}">${esc(t(k))}</button>`).join('')}</div>
+      ${idf.length?`<div class="idl">${idf.map(dCard).join('')}</div>`:''}</div>`}).join('')}</details>`}).join('');
+  const why=[]; if(done<ITEMS.length) why.push(`${ITEMS.length-done} ${t('notChecked')}`); if(openAll) why.push(`${openAll} ${t('openLeft')}`);
+  if(v.stage==='Acceptance') h+=`<div class="fin">${can('stage')?`<button class="btn ok" data-act="finish" ${why.length?'disabled':''}>${esc(t('finish'))}</button>`:''}${why.length?`<p class="why">${esc(t('cantFinish'))} ${esc(why.join(', '))}</p>`:''}</div>`;
+  else h+=`<div class="fin card"><b style="color:var(--ok)">✓ ${esc(t('finished'))}</b>${can('stage')?`<button class="lnk" style="display:block" data-act="reAcc">${esc(t('reopenAccept'))}</button>`:''}</div>`;
+  el.innerHTML=h;
+  const fab=$('fab'); fab.textContent=t('addDefect'); fab.classList.remove('hide'); fab.onclick=()=>addSheet({});
+}
+const openSecs=new Set();
+
+function rSummary(){
+  const el=$('vSummary'); el.classList.remove('hide'); $('ttl').textContent=t('summary');
+  const ds=cache.defects, nw=ds.filter(d=>d.status==='Check'&&!d.fixedBy), fx=ds.filter(d=>d.status==='Check'&&d.fixedBy), wk=ds.filter(d=>d.status==='In progress');
+  const old=ds.filter(d=>isOpen(d)&&age(d)>=14);
+  let h=`<div class="tiles"><div class="tile"><b style="color:var(--bad)">${nw.length}</b><span>${esc(t('newD'))}</span></div><div class="tile"><b style="color:#1a3fa0">${wk.length}</b><span>${esc(t('inWork'))}</span></div><div class="tile"><b style="color:var(--warn)">${fx.length}</b><span>${esc(t('awaitFix'))}</span></div><div class="tile"><b>${old.length}</b><span>${esc(t('older14'))}</span></div></div>`;
+  h+=`<h2 class="h">${esc(t('byVilla'))}</h2><table><thead><tr><th>${esc(t('villa'))}</th><th>${esc(t('Check'))}</th><th>${esc(t('In progress'))}</th><th>${esc(t('Done'))}</th><th>${esc(t('progress'))}</th></tr></thead><tbody>`+
+  cache.villas.map(v=>{const vd=vDefects(v.code);const a=cache.acc[v.code]||{};const dn=ITEMS.filter(i=>a[i.id]&&a[i.id].st).length;
+    return `<tr class="click" data-villa="${esc(v.code)}"><td><b>${esc(v.code)}</b> <span class="mute" style="font-size:12px">${esc(t(v.stage))}</span></td><td style="color:var(--bad);font-weight:700">${vd.filter(d=>d.status==='Check').length||''}</td><td>${vd.filter(d=>d.status==='In progress').length||''}</td><td>${vd.filter(d=>d.status==='Done').length||''}</td><td>${v.stage==='Build'?'—':Math.round(dn/ITEMS.length*100)+'%'}</td></tr>`}).join('')+`</tbody></table>`;
+  const byR={}; ds.filter(isOpen).forEach(d=>{const r=d.resp||'TBD';byR[r]=byR[r]||{c:0,w:0,o:0};d.status==='Check'?byR[r].c++:byR[r].w++;if(age(d)>=14)byR[r].o++});
+  const rr=Object.entries(byR).sort((a,b)=>(b[1].c+b[1].w)-(a[1].c+a[1].w));
+  h+=`<h2 class="h">${esc(t('byResp'))}</h2><table><thead><tr><th>${esc(t('resp'))}</th><th>${esc(t('Check'))}</th><th>${esc(t('In progress'))}</th><th>&gt;14 ${esc(t('days'))}</th></tr></thead><tbody>`+
+  (rr.map(([n,x])=>`<tr><td><b class="${n==='TBD'?'resp tbd':''}" style="font-size:14px">${esc(n)}</b></td><td>${x.c||''}</td><td>${x.w||''}</td><td style="color:var(--bad)">${x.o||''}</td></tr>`).join('')||`<tr><td colspan="4" class="mute">${esc(t('noDefects'))}</td></tr>`)+`</tbody></table>`;
+  const bySec={}; ds.filter(isOpen).forEach(d=>{const k=d.section||'';bySec[k]=(bySec[k]||0)+1});
+  const rows=Object.entries(bySec).sort((a,b)=>b[1]-a[1]); const mx=Math.max(1,...rows.map(r=>r[1]));
+  h+=`<h2 class="h">${esc(t('bySection'))}</h2><div class="bars">`+rows.map(([k,n])=>`<div class="bar"><span>${esc(k?secName(k):t('build'))}</span><span class="tr"><i style="width:${n/mx*100}%"></i></span><span class="n">${n}</span></div>`).join('')+`</div>`;
+  if(DEMO) h+=`<p class="sample">${esc(t('sample'))}</p>`;
+  el.innerHTML=h;
+}
+
+/* ===== Листы (модальные окна) ===== */
+function sheet(html){$('sh').onclick=null;$('sh').innerHTML=html;$('ov').classList.remove('hide')}
+function closeSheet(){$('ov').classList.add('hide');$('sh').innerHTML=''}
+$('ov').onclick=e=>{if(e.target.id==='ov')closeSheet()};
+function shrink(file,max=1280,q=.72){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',q))};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};img.src=u})}
+function bindPick(id,cb){const inp=$(id);inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;try{const data=await shrink(f);const p=inp.parentElement;p.style.backgroundImage=`url('${data}')`;p.classList.add('has');cb(data)}catch(e){toast('Фото не читается')}}}
+
+function addSheet(ctx){
+  if(!can('add')) return toast(t('noRight'));
+  const v=villa(); let photo='', zone='';
+  const c=ctx.item?`${t('itemCtx')}: ${itemName(ctx.item)}`:(mode==='accept'&&v.stage!=='Build'?t('accept'):t('build'));
+  sheet(`<h3>${esc(t('newDefect'))} · ${esc(v.code)}</h3><p class="ctx">${esc(c)}</p>
+  <label class="pick"><span>${esc(t('takePhoto'))}</span><input type="file" accept="image/*" capture="environment" id="ph"></label>
+  <label class="field"><span>${esc(t('desc'))}</span><textarea class="in" id="tx" placeholder="${esc(t('descPh'))}"></textarea></label>
+  <div class="field"><span class="mute" style="font-size:13px">${esc(t('zone'))}</span><div class="chips" id="zn" style="flex-wrap:wrap">${t('zones').map(z=>`<button class="chip" data-z="${esc(z)}">${esc(z)}</button>`).join('')}</div></div>
+  <label class="field"><span>${esc(t('resp'))}</span><select class="in" id="rs">${respOpts('TBD')}</select></label>
+  <div class="row"><button class="btn ghost" data-act="cancel">${esc(t('cancel'))}</button><button class="btn acc" id="sv">${esc(t('save'))}</button></div><p class="err" id="adErr"></p>`);
+  bindPick('ph',d=>photo=d);
+  $('zn').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;zone=zone===b.dataset.z?'':b.dataset.z;$('zn').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.z===zone))};
+  $('sv').onclick=()=>{const text=$('tx').value.trim(); if(!photo&&!text){$('adErr').textContent=t('needPhotoOrText');return}
+    const sid=ctx.item?ctx.item.split('-')[0]:'';
+    doOp({t:'add',d:{id:uid(),villa:v.code,created:now(),author:me.name,stage:v.stage==='Build'||mode==='build'?'Build':'Acceptance',section:sid,item:ctx.item||'',zone,text,status:'Check',resp:$('rs').value||'TBD',photo}});
+    closeSheet(); toast(t('saved'))};
+}
+
+function defSheet(id){
+  const d=cache.defects.find(x=>x.id===id); if(!d) return; let fixPhoto='';
+  const p=photoUrl(d.photo), fp=photoUrl(d.fixPhoto);
+  const ctx=d.item?itemName(d.item):(d.section?secName(d.section):t(d.stage==='Build'?'build':'accept'));
+  let acts='';
+  const ver=canVerify(d), fixed=d.status==='Check'&&d.fixedBy;
+  if(d.status==='Check'&&!fixed) acts+=`<button class="btn" data-act="work">${esc(t('toWork'))}</button>`+(ver?`<div class="row" style="margin-top:8px"><button class="btn ghost" data-act="cancelD">${esc(t('cancelD'))}</button><button class="btn ok" data-act="closeD">${esc(t('closeD'))}</button></div>`:'');
+  if(d.status==='In progress') acts+=`<label class="pick" style="min-height:90px"><span>${esc(t('fixPhoto'))}</span><input type="file" accept="image/*" capture="environment" id="fph"></label><button class="btn" data-act="fix">${esc(t('fixedToCheck'))}</button>`+(ver?`<button class="btn ghost" style="margin-top:8px" data-act="cancelD">${esc(t('cancelD'))}</button>`:'');
+  if(fixed) acts+=ver?`<div class="row"><button class="btn ghost" data-act="work">${esc(t('returnWork'))}</button><button class="btn ok" data-act="closeD">${esc(t('closeD'))}</button></div>`:`<p class="note">${esc(t('verifyNote'))}</p>`;
+  if((d.status==='Done'||d.status==='Cancelled')&&ver) acts+=`<button class="btn ghost" data-act="work">${esc(t('reopen'))}</button>`;
+  const respSel=me.role!=='contractor'?`<label class="field"><span>${esc(t('resp'))}</span><select class="in" id="rsp">${respOpts(d.resp)}</select></label>`:`<p class="meta">${esc(t('resp'))}: <b>${esc(d.resp||'TBD')}</b></p>`;
+  const v=cache.villas.find(x=>x.code===d.villa);
+  const move=(!d.item&&v&&v.stage!=='Build'&&can('stage'))?`<label class="field" style="margin-top:14px"><span>${esc(t('moveTo'))}</span><select class="in" id="mv"><option value="">${esc(t('unsorted'))}</option>${CL.sections.map(s=>`<option value="${s[0]}" ${d.section===s[0]?'selected':''}>${esc(secName(s[0]))}</option>`).join('')}</select></label>`:'';
+  sheet(`<h3>${esc(d.villa)} · <span class="st ${stCls(d)}">${esc(stLbl(d))}</span></h3><p class="ctx">${esc(ctx)}${d.zone?' · '+esc(d.zone):''}</p>
+  ${p?`<img class="big" src="${esc(p)}" alt="">`:''}<p style="margin:0 0 10px;font-size:17px">${esc(d.text||'—')}</p>
+  <p class="meta">${esc(t('by'))}: ${esc(d.author)} · ${esc(fmt(d.created))}${d.fixedBy?`<br>${esc(t('fixedBy'))}: ${esc(d.fixedBy)} · ${esc(fmt(d.fixedAt))}`:''}${d.closedBy?`<br>${esc(t('closedBy'))}: ${esc(d.closedBy)} · ${esc(fmt(d.closedAt))}`:''}${d.comment?`<br>${esc(t('comment'))}: ${esc(d.comment)}`:''}</p>
+  ${fp?`<img class="big" src="${esc(fp)}" alt="">`:''}
+  ${respSel}${acts?`<label class="field"><span>${esc(t('comment'))}</span><input class="in" id="cm"></label>${acts}`:''}${move}
+  <button class="btn ghost" style="margin-top:10px" data-act="cancel">${esc(t('close'))}</button>`);
+  if($('fph')) bindPick('fph',x=>fixPhoto=x);
+  if($('rsp')) $('rsp').onchange=()=>{doOp({t:'upd',id,patch:{resp:$('rsp').value}});toast(t('saved'))};
+  if($('mv')) $('mv').onchange=()=>doOp({t:'upd',id,patch:{section:$('mv').value}});
+  $('sh').onclick=e=>{const a=e.target.closest('[data-act]'); if(!a) return; const cm=$('cm')?$('cm').value.trim():''; const c=cm?{comment:cm}:{};
+    if(a.dataset.act==='work'){doOp({t:'upd',id,patch:Object.assign({status:'In progress',fixedBy:'',fixedAt:'',closedBy:'',closedAt:''},c)});closeSheet()}
+    if(a.dataset.act==='fix'){doOp({t:'upd',id,patch:Object.assign({status:'Check',fixedBy:me.name,fixedAt:now()},fixPhoto?{fixPhoto}:{},c)});closeSheet()}
+    if(a.dataset.act==='closeD'){doOp({t:'upd',id,patch:Object.assign({status:'Done',closedBy:me.name,closedAt:now()},c)});closeSheet()}
+    if(a.dataset.act==='cancelD'){doOp({t:'upd',id,patch:Object.assign({status:'Cancelled',closedBy:me.name,closedAt:now()},c)});closeSheet()}
+    if(a.dataset.act==='cancel') closeSheet();
+  };
+}
+
+let tm; function toast(s){const e=$('toast');e.textContent=s;e.classList.remove('hide');clearTimeout(tm);tm=setTimeout(()=>e.classList.add('hide'),2200)}
+
+/* ===== События ===== */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-villa],[data-def]'); if(!b||b.closest('#sh')&&!b.dataset.act) return;
+  if(b.dataset.villa) return go('villa',b.dataset.villa);
+  if(b.dataset.def) return defSheet(b.dataset.def);
+  if(b.dataset.stage){stageFilter=b.dataset.stage;return render()}
+  if(b.dataset.mode){mode=b.dataset.mode;return render()}
+  if(b.dataset.tab){if(b.dataset.tab==='logout'){me=null;LS.set('me',null);view='login';loadUsers();return render()} return go(b.dataset.tab)}
+  if(b.dataset.item){ if(!can('check')) return toast(t('noRight'));
+    const v=villa(), cur=(cache.acc[v.code]||{})[b.dataset.item], val=b.dataset.v;
+    const st=cur&&cur.st===val&&val!=='defect'?'':val;
+    doOp({t:'item',villa:v.code,item:b.dataset.item,v:{st,by:me.name,at:now()}});
+    if(val==='defect') addSheet({item:b.dataset.item});
+    return; }
+  const a=b.dataset.act;
+  if(a==='cancel') return closeSheet();
+  if(a==='startAcc'){doOp({t:'stage',villa:villaCode,stage:'Acceptance'});return}
+  if(a==='finish'){doOp({t:'stage',villa:villaCode,stage:'Handed over'});toast(t('finished'));return}
+  if(a==='reAcc'){doOp({t:'stage',villa:villaCode,stage:'Acceptance'});return}
+});
+document.addEventListener('toggle',e=>{const d=e.target; if(d.dataset&&d.dataset.sec){d.open?openSecs.add(d.dataset.sec):openSecs.delete(d.dataset.sec)}},true);
+$('back').onclick=()=>go('villas');
+$('syncBtn').onclick=()=>{flush();pull()};
+$('langBtn').onclick=()=>{lang=lang==='ru'?'en':'ru';LS.set('lang',lang);render()};
+$('toggleClosed').onclick=()=>{showClosed=!showClosed;render()};
+$('q').oninput=()=>rVillas();
+$('lgPin').onkeydown=e=>{if(e.key==='Enter')$('lgGo').click()};
+
+if(!DEMO&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+if(view==='login') loadUsers(); else pull();
+render(); netBar(); flush();
+}
+</script>
+</body>
+</html>
