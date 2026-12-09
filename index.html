@@ -235,6 +235,7 @@ let me=LS.get('me',null);
 let cache=LS.get('cache',null);
 let queue=LS.get('queue',[]);
 let users=LS.get('users',[]);
+let resp=LS.get('resp',[]); // ответственные с листа Responsible (+ пользователи), приходят с сервера
 const now=()=>new Date().toISOString();
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
@@ -281,6 +282,7 @@ async function flush(){
 }
 function mergeServer(data){ // серверные данные + ещё не отправленные изменения поверх
   cache={villas:data.villas,defects:data.defects,acc:data.acc}; queue.forEach(apply);
+  if(data.resp){resp=data.resp;LS.set('resp',resp)}
 }
 async function pull(){
   if(DEMO) return;
@@ -303,7 +305,7 @@ const isOpen=d=>d.status==='Check'||d.status==='In progress';
 const stCls=d=>'s-'+String(d.status||'').split(' ')[0]+(d.status==='Check'&&d.fixedBy?' fx':'');
 const stLbl=d=>t(d.status)+(d.status==='Check'&&d.fixedBy?' · '+t('fx'):'');
 const canVerify=d=>me&&(me.role==='admin'||(d.author===me.name&&me.role!=='contractor'));
-const respOpts=sel=>['TBD'].concat(users.map(u=>u.name)).map(n=>`<option value="${esc(n)}" ${n===(sel||'TBD')?'selected':''}>${esc(n)}</option>`).join('');
+const respOpts=sel=>['TBD'].concat(resp.length?resp:users.map(u=>u.name)).map(n=>`<option value="${esc(n)}" ${n===(sel||'TBD')?'selected':''}>${esc(n)}</option>`).join('');
 const age=d=>Math.floor((Date.now()-new Date(d.created).getTime())/864e5);
 const photoUrl=p=>!p?'':(p.indexOf('data:')===0?p:'https://drive.google.com/thumbnail?id='+encodeURIComponent(p)+'&sz=w1000');
 const fmt=s=>{if(!s)return '';const d=new Date(s);return d.toLocaleDateString(lang==='ru'?'ru-RU':'en-GB',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString(lang==='ru'?'ru-RU':'en-GB',{hour:'2-digit',minute:'2-digit'})};
@@ -330,7 +332,7 @@ function rLogin(){
   $('lgName').innerHTML=users.map(u=>`<option value="${esc(u.name)}">${esc(u.name)} · ${esc(t('role_'+u.role))}</option>`).join('');
   $('lgDemo').textContent=DEMO?t('demo'):'';
 }
-async function loadUsers(){ if(DEMO) return; try{const j=await call('boot');users=j.data.users;LS.set('users',users);if(view==='login')rLogin()}catch(e){$('lgErr').textContent=t('syncErr')} }
+async function loadUsers(){ if(DEMO) return; try{const j=await call('boot');users=j.data.users;LS.set('users',users);if(j.data.resp){resp=j.data.resp;LS.set('resp',resp)}if(view==='login')rLogin()}catch(e){$('lgErr').textContent=t('syncErr')} }
 $('lgGo').onclick=async()=>{
   const name=$('lgName').value, pin=$('lgPin').value.trim(); $('lgErr').textContent='';
   if(DEMO){const u=users.find(u=>u.name===name&&u.pin===pin); if(!u){$('lgErr').textContent=t('badPin');return} me={name,role:u.role,pin}; LS.set('me',me); return go('villas')}
