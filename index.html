@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Дефекты вилл</title>
+<title>Дефекты объектов</title>
 <meta name="theme-color" content="#14171a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -44,7 +44,7 @@ main{max-width:760px;margin:0 auto;padding:14px 14px calc(110px + env(safe-area-
 </style>
 <header class="top" id="top">
   <button class="ib hide" id="back" aria-label="Назад">‹</button>
-  <h1 id="ttl">Дефекты вилл</h1>
+  <h1 id="ttl">Дефекты объектов</h1>
   <button class="ib hide" id="syncBtn" aria-label="Обновить">⟳</button>
   <button class="ib" id="langBtn">EN</button>
 </header>
@@ -82,6 +82,7 @@ textarea.in{min-height:84px;resize:vertical}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .vc{position:relative;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px;min-height:112px;display:flex;flex-direction:column;gap:6px}
 .plate{font:800 28px/1 -apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.02em}
+.plate.long{font-size:18px;line-height:1.15;letter-spacing:0;overflow-wrap:anywhere}
 .badge{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:3px 7px;align-self:flex-start}
 .b-Build{background:light-dark(#e3e7ec,#2a3038);color:var(--ink)}
 .b-Acceptance{background:#ffe2d4;color:#9a2f00}
@@ -91,7 +92,7 @@ textarea.in{min-height:84px;resize:vertical}
 .sample{font-size:12px;color:var(--mute);margin:12px 0 0}
 </style>
 <section id="vVillas" class="hide">
-  <div class="search"><input class="in" id="q" type="search" data-tp="search" placeholder="Поиск виллы"></div>
+  <div class="search"><input class="in" id="q" type="search" data-tp="search" placeholder="Поиск объекта"></div>
   <div class="chips" id="stageChips"></div>
   <div class="vgrid" id="vgrid"></div>
   <p class="sample hide" id="sampleNote" data-t="sample"></p>
@@ -180,7 +181,7 @@ tr.click{cursor:pointer}
 </style>
 <div id="ov" class="ov hide"><div class="sh" id="sh"></div></div>
 <div id="toast" class="toast hide"></div>
-<nav class="tabs hide" id="tabs"><button data-tab="villas" data-t="villas">Виллы</button><button data-tab="summary" data-t="summary">Сводка</button><button data-tab="logout" data-t="logout">Выйти</button></nav>
+<nav class="tabs hide" id="tabs"><button data-tab="villas" data-t="villas">Объекты</button><button data-tab="summary" data-t="summary">Сводка</button><button data-tab="logout" data-t="logout">Выйти</button></nav>
 <button class="fab hide" id="fab"></button>
 
 <script>
@@ -194,34 +195,34 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const T={ru:{appName:'Дефекты вилл',login:'Вход',name:'Имя',pin:'PIN-код',enter:'Войти',badPin:'Неверное имя или PIN',
-demo:'Демо-режим: всё хранится только на этом устройстве. PIN для всех — 1111.',villas:'Виллы',summary:'Сводка',logout:'Выйти',search:'Поиск виллы',all:'Все',
+const T={ru:{appName:'Дефекты объектов',login:'Вход',name:'Имя',pin:'PIN-код',enter:'Войти',badPin:'Неверное имя или PIN',
+demo:'Демо-режим: всё хранится только на этом устройстве. PIN для всех — 1111.',villas:'Объекты',summary:'Сводка',logout:'Выйти',search:'Поиск объекта',all:'Все',
 Build:'Стройка',Acceptance:'Приёмка','Handed over':'Сдана',build:'Стройка',accept:'Приёмка',Check:'Проверка','In progress':'В процессе',Done:'Выполнено',Cancelled:'Отменено',openN:'открытых',resp:'Ответственный',toWork:'В работу',fixedToCheck:'Исправлено → на проверку',returnWork:'Вернуть в работу',cancelD:'Отменить',fx:'исправлено',newD:'Новые, на проверке',awaitFix:'Исправлены, ждут приёмки',inWork:'В работе',byResp:'По ответственным',verifyNote:'Принять или отменить может автор или админ',
 addDefect:'+ Дефект',newDefect:'Новый дефект',takePhoto:'📷 Сфотографировать',desc:'Что не так',descPh:'Коротко: что и где',zone:'Где',save:'Сохранить',cancel:'Отмена',close:'Закрыть',
 needPhotoOrText:'Добавьте фото или описание',closeD:'Принять — выполнено',reopen:'Открыть снова',fixPhoto:'📷 Фото после исправления (необязательно)',
 comment:'Комментарий',moveTo:'Раздел приёмки',unsorted:'Без раздела',startAccept:'Начать приёмку',
 startAcceptHint:'Откроется чек-лист по разделам. Открытые дефекты стройки останутся в списке — их нужно закрыть до конца приёмки.',
 tails:'Хвосты со стройки',tailsHint:'Открытые дефекты со стройки. Закройте их или разнесите по разделам.',checked:'проверено',finish:'Завершить приёмку',
-cantFinish:'Пока нельзя завершить:',notChecked:'не проверено пунктов',openLeft:'не закрыто дефектов',finished:'Вилла сдана',ok:'Ок',defect:'Дефект',na:'Н/П',
+cantFinish:'Пока нельзя завершить:',notChecked:'не проверено пунктов',openLeft:'не закрыто дефектов',finished:'Объект сдан',ok:'Ок',defect:'Дефект',na:'Н/П',
 noDefects:'Дефектов нет',showClosed:'Показать выполненные и отменённые',hideClosed:'Скрыть выполненные',offline:'Нет связи: {n} изм. ждут отправки',saved:'Сохранено',
-total:'Всего дефектов',awaiting:'Ждут проверки',older14:'Открыты дольше 14 дней',inAccept:'Вилл на приёмке',bySection:'Открытые дефекты по разделам',byVilla:'По виллам',
-villa:'Вилла',progress:'Приёмка',noRight:'Нет прав для этого действия',reopenAccept:'Вернуть в приёмку',
-sample:'Демо-данные для примера. В рабочей версии виллы и люди берутся из Google-таблицы.',by:'Автор',fixedBy:'Исправил',closedBy:'Закрыл',
+total:'Всего дефектов',awaiting:'Ждут проверки',older14:'Открыты дольше 14 дней',inAccept:'Объектов на приёмке',bySection:'Открытые дефекты по разделам',byVilla:'По объектам',
+villa:'Объект',progress:'Приёмка',noRight:'Нет прав для этого действия',reopenAccept:'Вернуть в приёмку',
+sample:'Демо-данные для примера. В рабочей версии объекты и люди берутся из Google-таблицы.',by:'Автор',fixedBy:'Исправил',closedBy:'Закрыл',
 role_admin:'Админ',role_builder:'Строитель',role_architect:'Архитектор',role_contractor:'Подрядчик',syncErr:'Ошибка связи с сервером',itemCtx:'Пункт чек-листа',
 zones:['Гостиная','Кухня','Спальня','Санузел','Терраса','Бассейн','Кровля','Фасад','Территория','Техпомещение','Другое'],days:'дн.'},
-en:{appName:'Villa Defects',login:'Sign in',name:'Name',pin:'PIN',enter:'Sign in',badPin:'Wrong name or PIN',
-demo:'Demo mode: data stays on this device only. PIN for everyone is 1111.',villas:'Villas',summary:'Summary',logout:'Sign out',search:'Find villa',all:'All',
+en:{appName:'Site Defects',login:'Sign in',name:'Name',pin:'PIN',enter:'Sign in',badPin:'Wrong name or PIN',
+demo:'Demo mode: data stays on this device only. PIN for everyone is 1111.',villas:'Sites',summary:'Summary',logout:'Sign out',search:'Find site',all:'All',
 Build:'Construction',Acceptance:'Acceptance','Handed over':'Handed over',build:'Construction',accept:'Acceptance',Check:'Check','In progress':'In progress',Done:'Done',Cancelled:'Cancelled',openN:'open',resp:'Responsible',toWork:'Take into work',fixedToCheck:'Fixed → send for check',returnWork:'Back to work',cancelD:'Cancel',fx:'fixed',newD:'New, to check',awaitFix:'Fixed, awaiting acceptance',inWork:'In progress',byResp:'By responsible',verifyNote:'Only the author or an admin can accept or cancel',
 addDefect:'+ Defect',newDefect:'New defect',takePhoto:'📷 Take photo',desc:'What is wrong',descPh:'Short: what and where',zone:'Where',save:'Save',cancel:'Cancel',close:'Close',
 needPhotoOrText:'Add a photo or a description',closeD:'Accept — done',reopen:'Reopen',fixPhoto:'📷 Photo after fix (optional)',
 comment:'Comment',moveTo:'Acceptance section',unsorted:'No section',startAccept:'Start acceptance',
 startAcceptHint:'Opens the checklist by section. Open construction defects stay listed and must be closed before acceptance ends.',
 tails:'Leftovers from construction',tailsHint:'Open construction defects. Close them or assign them to sections.',checked:'checked',finish:'Finish acceptance',
-cantFinish:'Cannot finish yet:',notChecked:'items not checked',openLeft:'defects not closed',finished:'Villa handed over',ok:'OK',defect:'Defect',na:'N/A',
+cantFinish:'Cannot finish yet:',notChecked:'items not checked',openLeft:'defects not closed',finished:'Site handed over',ok:'OK',defect:'Defect',na:'N/A',
 noDefects:'No defects',showClosed:'Show done & cancelled',hideClosed:'Hide done',offline:'Offline: {n} changes waiting',saved:'Saved',
-total:'Total defects',awaiting:'Awaiting check',older14:'Open over 14 days',inAccept:'Villas in acceptance',bySection:'Open defects by section',byVilla:'By villa',
-villa:'Villa',progress:'Acceptance',noRight:'Not allowed for your role',reopenAccept:'Back to acceptance',
-sample:'Sample data for the demo. The live version takes villas and people from the Google Sheet.',by:'By',fixedBy:'Fixed by',closedBy:'Closed by',
+total:'Total defects',awaiting:'Awaiting check',older14:'Open over 14 days',inAccept:'Sites in acceptance',bySection:'Open defects by section',byVilla:'By site',
+villa:'Site',progress:'Acceptance',noRight:'Not allowed for your role',reopenAccept:'Back to acceptance',
+sample:'Sample data for the demo. The live version takes sites and people from the Google Sheet.',by:'By',fixedBy:'Fixed by',closedBy:'Closed by',
 role_admin:'Admin',role_builder:'Builder',role_architect:'Architect',role_contractor:'Contractor',syncErr:'Server connection error',itemCtx:'Checklist item',
 zones:['Living','Kitchen','Bedroom','Bathroom','Terrace','Pool','Roof','Facade','Grounds','Plant room','Other'],days:'d'}};
 let lang=LS.get('lang','ru');
@@ -242,7 +243,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function demoSeed(){
   const d=(n)=>new Date(Date.now()-n*864e5).toISOString();
   return {users:[{name:'Vladimir',role:'admin',pin:'1111'},{name:'Mhor',role:'builder',pin:'1111'},{name:'Architect',role:'architect',pin:'1111'},{name:'SLK',role:'contractor',pin:'1111'}],
-  villas:[{code:'A02',stage:'Build'},{code:'A05',stage:'Build'},{code:'B01',stage:'Acceptance'},{code:'B03',stage:'Handed over'},{code:'C02',stage:'Build'},{code:'C04',stage:'Build'}],
+  villas:[{code:'A02',stage:'Build'},{code:'A05',stage:'Build'},{code:'B01',stage:'Acceptance'},{code:'B03',stage:'Handed over'},{code:'C02',stage:'Build'},{code:'C04',stage:'Build'},{code:'Infrastructure',stage:'Build'}],
   defects:[
    {id:'s1',villa:'C02',created:d(18),author:'Mhor',stage:'Build',section:'',item:'',zone:t('zones')[3],text:'Плитка в душе бухтит у трапа',status:'In progress',resp:'SLK',photo:''},
    {id:'s2',villa:'C02',created:d(6),author:'Vladimir',stage:'Build',section:'',item:'',zone:t('zones')[7],text:'Трещина в штукатурке над окном спальни',status:'Check',resp:'SLK',photo:'',fixedBy:'SLK',fixedAt:d(1)},
@@ -347,7 +348,7 @@ function rVillas(){
   const q=$('q').value.trim().toUpperCase();
   const list=cache.villas.filter(v=>(stageFilter==='all'||v.stage===stageFilter)&&(!q||v.code.toUpperCase().includes(q)));
   $('vgrid').innerHTML=list.map(v=>{const ds=vDefects(v.code);const o=ds.filter(isOpen).length,f=ds.filter(d=>d.status==='Check'&&d.fixedBy).length;
-    return `<button class="vc" data-villa="${esc(v.code)}"><span class="plate">${esc(v.code)}</span><span class="badge b-${esc(v.stage.split(' ')[0])}">${esc(t(v.stage))}</span>
+    return `<button class="vc" data-villa="${esc(v.code)}"><span class="plate${v.code.length>5?' long':''}">${esc(v.code)}</span><span class="badge b-${esc(v.stage.split(' ')[0])}">${esc(t(v.stage))}</span>
     <span class="cnt">${o?`<b>${o}</b> ${esc(t('openN'))}`:esc(t('noDefects'))}${f?` · ${f} ${esc(t('fx'))}`:''}</span></button>`}).join('')||`<div class="empty">—</div>`;
   $('sampleNote').classList.toggle('hide',!DEMO);
 }
@@ -361,7 +362,7 @@ function dCard(d){
 
 function rVilla(){
   const v=villa(); if(!v) return go('villas');
-  $('vVilla').classList.remove('hide'); $('ttl').innerHTML=`${esc(t('villa'))} ${esc(v.code)}<small>${esc(t(v.stage))}</small>`;
+  $('vVilla').classList.remove('hide'); $('ttl').innerHTML=`${esc(v.code)}<small>${esc(t(v.stage))}</small>`;
   document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
   $('pBuild').classList.toggle('hide',mode!=='build'); $('pAccept').classList.toggle('hide',mode!=='accept');
   const fab=$('fab');
