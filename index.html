@@ -282,7 +282,7 @@ async function flush(){
   try{ const batch=queue.slice(0,5); const j=await call('ops',{auth:auth(),ops:batch});
     queue=queue.slice(batch.length); mergeServer(j.data); save(); render();
     if(queue.length){flushing=false; return flush()} }
-  catch(e){ /* остаётся в очереди */ }
+  catch(e){ /* остаётся в очереди; ошибку сервера показываем, обрыв сети — нет */ if(navigator.onLine&&!/fetch|network|load failed/i.test(e.message)) toast('⚠ '+t('syncErr')+': '+e.message) }
   flushing=false; netBar();
 }
 function mergeServer(data){ // серверные данные + ещё не отправленные изменения поверх
