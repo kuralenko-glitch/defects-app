@@ -323,6 +323,7 @@ async function flush(){
 function mergeServer(data){ // серверные данные + ещё не отправленные изменения поверх
   cache={villas:data.villas,defects:data.defects,acc:data.acc}; queue.forEach(apply);
   if(data.resp){resp=data.resp;LS.set('resp',resp)}
+  if(data.contractors){contr=data.contractors;LS.set('contr',contr)}
 }
 async function pull(){
   if(DEMO) return;
