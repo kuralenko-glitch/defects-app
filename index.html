@@ -95,6 +95,7 @@ textarea.in{min-height:84px;resize:vertical}
 <section id="vVillas" class="hide">
   <div class="search"><input class="in" id="q" type="search" data-tp="search" placeholder="Поиск объекта"></div>
   <div class="chips" id="stageChips"></div>
+  <div class="card hide" id="pushCard" style="margin-bottom:12px"></div>
   <div class="vgrid" id="vgrid"></div>
   <p class="sample hide" id="sampleNote" data-t="sample"></p>
 </section>
@@ -235,7 +236,7 @@ total:'Всего дефектов',awaiting:'Ждут проверки',older14
 villa:'Объект',progress:'Приёмка',noRight:'Нет прав для этого действия',reopenAccept:'Вернуть в приёмку',
 sample:'Демо-данные для примера. В рабочей версии объекты и люди берутся из Google-таблицы.',by:'Автор',fixedBy:'Исправил',closedBy:'Закрыл',
 role_admin:'Админ',role_builder:'Construction team',role_architect:'Architecture team',role_contractor:'Подрядчик',syncErr:'Ошибка связи с сервером',itemCtx:'Пункт чек-листа',
-zones:['Гостиная','Кухня','Мастер-спальня','Спальня 1','Спальня 2','Спальня 3','Санузел','Терраса','Бассейн','Кровля','Фасад','Придомовая территория','Техпомещение','Другое'],days:'дн.',board:'Планёрка',lead:'Главный',allObj:'Все объекты',allResp:'Все ответственные',fOpen:'Открытые',fClosed:'Закрытые',colDef:'Замечание',colBy:'Автор',colAge:'Дней',colSt:'Статус',boardHint:'Нажмите на строку, чтобы открыть замечание'},
+zones:['Гостиная','Кухня','Мастер-спальня','Спальня 1','Спальня 2','Спальня 3','Санузел','Терраса','Бассейн','Кровля','Фасад','Придомовая территория','Техпомещение','Другое'],days:'дн.',pushAsk:'Вы главный ответственный: {v}. Включите уведомления о новых замечаниях и смене статусов.',pushBtn:'Включить уведомления',pushOk:'Уведомления включены',pushNo:'Этот телефон не поддерживает уведомления. На iPhone сначала добавьте приложение на экран «Домой».',pushDenied:'Уведомления запрещены в настройках браузера',board:'Планёрка',lead:'Главный',allObj:'Все объекты',allResp:'Все ответственные',fOpen:'Открытые',fClosed:'Закрытые',colDef:'Замечание',colBy:'Автор',colAge:'Дней',colSt:'Статус',boardHint:'Нажмите на строку, чтобы открыть замечание'},
 en:{appName:'Site Defects',login:'Sign in',name:'Name',pin:'PIN',enter:'Sign in',badPin:'Wrong name or PIN',
 demo:'Demo mode: data stays on this device only. PIN for everyone is 1111.',villas:'Sites',summary:'Summary',logout:'Sign out',search:'Find site',all:'All',
 Build:'Construction',Acceptance:'Acceptance','Handed over':'Handed over',build:'Construction',accept:'Acceptance',Check:'Check','In progress':'In progress',Done:'Done',Cancelled:'Cancelled',openN:'open',resp:'Responsible',toWork:'Take into work',fixedToCheck:'Fixed → send for check',returnWork:'Back to work',cancelD:'Cancel',fx:'fixed',newD:'New, to check',awaitFix:'Fixed, awaiting acceptance',inWork:'In progress',byResp:'By responsible',verifyNote:'Only the author of the defect can accept or cancel',
@@ -250,7 +251,7 @@ total:'Total defects',awaiting:'Awaiting check',older14:'Open over 14 days',inAc
 villa:'Site',progress:'Acceptance',noRight:'Not allowed for your role',reopenAccept:'Back to acceptance',
 sample:'Sample data for the demo. The live version takes sites and people from the Google Sheet.',by:'By',fixedBy:'Fixed by',closedBy:'Closed by',
 role_admin:'Admin',role_builder:'Construction team',role_architect:'Architecture team',role_contractor:'Contractor',syncErr:'Server connection error',itemCtx:'Checklist item',
-zones:['Living room','Kitchen','Master bedroom','Bedroom 1','Bedroom 2','Bedroom 3','Bathroom','Terrace','Pool','Roof','Facade','Outdoor area','Technical room','Other'],days:'d',board:'Meeting',lead:'Lead',allObj:'All sites',allResp:'All responsible',fOpen:'Open',fClosed:'Closed',colDef:'Defect',colBy:'Author',colAge:'Days',colSt:'Status',boardHint:'Click a row to open the defect'}};
+zones:['Living room','Kitchen','Master bedroom','Bedroom 1','Bedroom 2','Bedroom 3','Bathroom','Terrace','Pool','Roof','Facade','Outdoor area','Technical room','Other'],days:'d',pushAsk:'You are the lead for: {v}. Turn on notifications about new defects and status changes.',pushBtn:'Turn on notifications',pushOk:'Notifications are on',pushNo:'This phone does not support notifications. On iPhone add the app to the Home Screen first.',pushDenied:'Notifications are blocked in browser settings',board:'Meeting',lead:'Lead',allObj:'All sites',allResp:'All responsible',fOpen:'Open',fClosed:'Closed',colDef:'Defect',colBy:'Author',colAge:'Days',colSt:'Status',boardHint:'Click a row to open the defect'}};
 let lang=LS.get('lang','ru');
 const t=k=>(T[lang][k]!==undefined?T[lang][k]:(T.ru[k]!==undefined?T.ru[k]:k));
 const secName=id=>{const s=CL.sections.find(x=>x[0]===id);return s?(lang==='ru'?s[2]:s[1]):t('unsorted')};
@@ -319,6 +320,30 @@ async function pull(){
 }
 function netBar(){const n=$('net'); if(!DEMO&&queue.length){n.textContent=t('offline').replace('{n}',queue.length);n.classList.remove('hide')} else n.classList.add('hide')}
 addEventListener('online',flush);
+
+/* ===== Push-уведомления главному ответственному (Firebase Cloud Messaging) ===== */
+const FB={apiKey:'AIzaSyB3rCf_9_ziQpkzmxwI65U0S9ZakVjJMVA',authDomain:'defects-app-7061c.firebaseapp.com',projectId:'defects-app-7061c',messagingSenderId:'103008619449',appId:'1:103008619449:web:575fb0f765240c9ee88468'}; // публичная веб-конфигурация Firebase (не секрет)
+const VAPID='BJfEF2xoLUrdc11Q7gPcfmOK0E21S-7_K6l_M9pgG62NKLD4MTQawssVeBqjzNyt-8JQbtXc7-hu57ezIu9i-FM'; // публичный ключ Web Push (Firebase → Cloud Messaging)
+const pushReady=()=>!DEMO&&!!FB.projectId&&!!VAPID&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const myLead=()=>me&&cache?cache.villas.filter(v=>v.lead===me.name).map(v=>v.code):[];
+const loadJs=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('load '+src));document.head.appendChild(e)});
+async function enablePush(){
+  try{
+    if(!pushReady()) throw new Error(t('pushNo'));
+    if(await Notification.requestPermission()!=='granted') throw new Error(t('pushDenied'));
+    if(!window.firebase){await loadJs('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');await loadJs('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js')}
+    if(!firebase.apps.length) firebase.initializeApp(FB);
+    const reg=await navigator.serviceWorker.ready;
+    const token=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});
+    if(!token) throw new Error(t('pushNo'));
+    await call('push',{auth:auth(),token,lang});
+    LS.set('push_'+me.name,1); toast(t('pushOk')); render();
+  }catch(e){toast('⚠ '+(e.message||e))}
+}
+// переход из уведомления: #v=КОД объекта
+function openFromHash(){const m=/^#v=(.+)$/.exec(location.hash); if(!m||!me||!cache) return; const c=decodeURIComponent(m[1]); if(cache.villas.some(v=>v.code===c)) go('villa',c)}
+addEventListener('hashchange',openFromHash);
+if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.open){location.hash=new URL(e.data.open).hash;openFromHash()}});
 setInterval(()=>{ if(me&&!DEMO){ queue.length?flush():pull() } },60000);
 
 /* ===== Права ===== */
@@ -381,6 +406,9 @@ function rVillas(){
     return `<button class="vc" data-villa="${esc(v.code)}"><span class="plate${v.code.length>5?' long':''}">${esc(v.code)}</span><span class="badge b-${esc(v.stage.split(' ')[0])}">${esc(t(v.stage))}</span>
     <span class="cnt">${o?`<b>${o}</b> ${esc(t('openN'))}`:esc(t('noDefects'))}${f?` · ${f} ${esc(t('fx'))}`:''}</span></button>`}).join('')||`<div class="empty">—</div>`;
   $('sampleNote').classList.toggle('hide',!DEMO);
+  const ml=myLead(), pc=$('pushCard');
+  pc.classList.toggle('hide',!(pushReady()&&ml.length&&(Notification.permission!=='granted'||!LS.get('push_'+me.name,0))));
+  pc.innerHTML=`<p style="margin:0 0 10px">🔔 ${esc(t('pushAsk').replace('{v}',ml.join(', ')))}</p><button class="btn acc" data-act="pushOn">${esc(t('pushBtn'))}</button>`;
 }
 
 function dCard(d){
@@ -571,6 +599,7 @@ document.addEventListener('click',e=>{
     return; }
   const a=b.dataset.act;
   if(a==='cancel') return closeSheet();
+  if(a==='pushOn') return enablePush();
   if(a==='startAcc'){doOp({t:'stage',villa:villaCode,stage:'Acceptance'});return}
   if(a==='finish'){doOp({t:'stage',villa:villaCode,stage:'Handed over'});toast(t('finished'));return}
   if(a==='reAcc'){doOp({t:'stage',villa:villaCode,stage:'Acceptance'});return}
@@ -584,7 +613,7 @@ $('q').oninput=()=>rVillas();
 $('lgPin').onkeydown=e=>{if(e.key==='Enter')$('lgGo').click()};
 
 if(!DEMO&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
-if(view==='login') loadUsers(); else pull();
+if(view==='login') loadUsers(); else pull().then(openFromHash);
 render(); netBar(); flush();
 }
 </script>
