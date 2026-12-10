@@ -78,6 +78,7 @@ textarea.in{min-height:84px;resize:vertical}
 <style>
 .search{display:flex;gap:8px;margin-bottom:10px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.zh{flex-basis:100%;font-size:12px;color:var(--mute);margin-top:4px}
 .chip{flex:none;min-height:38px;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:0 14px;font-size:14px}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -246,7 +247,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const T={ru:{appName:'Дефекты объектов',login:'Вход',name:'Имя',pin:'PIN-код',enter:'Войти',badPin:'Неверное имя или PIN',
 demo:'Демо-режим: всё хранится только на этом устройстве. PIN для всех — 1111.',villas:'Объекты',summary:'Сводка',logout:'Выйти',search:'Поиск объекта',all:'Все',
 Build:'Стройка',Acceptance:'Приёмка','Handed over':'Сдана',build:'Стройка',accept:'Приёмка',Check:'Проверка','In progress':'В процессе',Done:'Выполнено',Cancelled:'Отменено',openN:'открытых',resp:'Ответственный',toWork:'В работу',fixedToCheck:'Исправлено → на проверку',returnWork:'Вернуть в работу',cancelD:'Отменить',fx:'исправлено',newD:'Новые, на проверке',awaitFix:'Исправлены, ждут приёмки',inWork:'В работе',byResp:'По ответственным',verifyNote:'Принять или отменить может только автор замечания',
-addDefect:'+ Дефект',newDefect:'Новый дефект',takePhoto:'📷 Сфотографировать',addPhoto:'+ Фото',pdfMaking:'Готовлю PDF с фото… это может занять до минуты',pdfReady:'PDF готов',sendPdf:'📤 Отправить PDF',openPdf:'Открыть PDF',pdfFail:'Не удалось сделать PDF. Проверьте интернет и попробуйте ещё раз',pdfUnsent:'Часть изменений ещё не отправлена на сервер и в PDF не попала',needNet:'Нужен интернет',share:'📤 Поделиться',shareReady:'📤 Отправить',preparing:'Готовлю фото…',copied:'Текст скопирован',colPh:'Фото',pdfTitle:'Замечания',pdfItems:'шт.',plan:'🗺 План',planType:'Тип',floor:'этаж',contractor:'Подрядчик',allCon:'Все подрядчики',noCon:'Без подрядчика',desc:'Что не так',descPh:'Коротко: что и где',zone:'Где',save:'Сохранить',cancel:'Отмена',close:'Закрыть',
+addDefect:'+ Дефект',newDefect:'Новый дефект',takePhoto:'📷 Сфотографировать',addPhoto:'+ Фото',pdfMaking:'Готовлю PDF с фото… это может занять до минуты',pdfReady:'PDF готов',sendPdf:'📤 Отправить PDF',openPdf:'Открыть PDF',pdfFail:'Не удалось сделать PDF. Проверьте интернет и попробуйте ещё раз',pdfUnsent:'Часть изменений ещё не отправлена на сервер и в PDF не попала',needNet:'Нужен интернет',share:'📤 Поделиться',shareReady:'📤 Отправить',preparing:'Готовлю фото…',copied:'Текст скопирован',colPh:'Фото',pdfTitle:'Замечания',pdfItems:'шт.',plan:'🗺 План',planType:'Тип',floor:'этаж',zMore:'Снаружи и прочее',contractor:'Подрядчик',allCon:'Все подрядчики',noCon:'Без подрядчика',desc:'Что не так',descPh:'Коротко: что и где',zone:'Где',save:'Сохранить',cancel:'Отмена',close:'Закрыть',
 needPhotoOrText:'Добавьте фото или описание',closeD:'Принять — выполнено',reopen:'Открыть снова',fixPhoto:'📷 Фото после исправления (необязательно)',
 comment:'Комментарий',moveTo:'Раздел приёмки',unsorted:'Без раздела',startAccept:'Начать приёмку',
 startAcceptHint:'Откроется чек-лист по разделам. Открытые дефекты стройки останутся в списке — их нужно закрыть до конца приёмки.',
@@ -261,7 +262,7 @@ zones:['Гостиная','Кухня','Мастер-спальня','Спаль
 en:{appName:'Site Defects',login:'Sign in',name:'Name',pin:'PIN',enter:'Sign in',badPin:'Wrong name or PIN',
 demo:'Demo mode: data stays on this device only. PIN for everyone is 1111.',villas:'Sites',summary:'Summary',logout:'Sign out',search:'Find site',all:'All',
 Build:'Construction',Acceptance:'Acceptance','Handed over':'Handed over',build:'Construction',accept:'Acceptance',Check:'Check','In progress':'In progress',Done:'Done',Cancelled:'Cancelled',openN:'open',resp:'Responsible',toWork:'Take into work',fixedToCheck:'Fixed → send for check',returnWork:'Back to work',cancelD:'Cancel',fx:'fixed',newD:'New, to check',awaitFix:'Fixed, awaiting acceptance',inWork:'In progress',byResp:'By responsible',verifyNote:'Only the author of the defect can accept or cancel',
-addDefect:'+ Defect',newDefect:'New defect',takePhoto:'📷 Take photo',addPhoto:'+ Photo',pdfMaking:'Making PDF with photos… this can take up to a minute',pdfReady:'PDF is ready',sendPdf:'📤 Send PDF',openPdf:'Open PDF',pdfFail:'Could not make the PDF. Check the internet and try again',pdfUnsent:'Some changes are not sent to the server yet and are not in the PDF',needNet:'Internet is needed',share:'📤 Share',shareReady:'📤 Send',preparing:'Preparing photos…',copied:'Text copied',colPh:'Photo',pdfTitle:'Defects',pdfItems:'items',plan:'🗺 Plan',planType:'Type',floor:'floor',contractor:'Contractor',allCon:'All contractors',noCon:'No contractor',desc:'What is wrong',descPh:'Short: what and where',zone:'Where',save:'Save',cancel:'Cancel',close:'Close',
+addDefect:'+ Defect',newDefect:'New defect',takePhoto:'📷 Take photo',addPhoto:'+ Photo',pdfMaking:'Making PDF with photos… this can take up to a minute',pdfReady:'PDF is ready',sendPdf:'📤 Send PDF',openPdf:'Open PDF',pdfFail:'Could not make the PDF. Check the internet and try again',pdfUnsent:'Some changes are not sent to the server yet and are not in the PDF',needNet:'Internet is needed',share:'📤 Share',shareReady:'📤 Send',preparing:'Preparing photos…',copied:'Text copied',colPh:'Photo',pdfTitle:'Defects',pdfItems:'items',plan:'🗺 Plan',planType:'Type',floor:'floor',zMore:'Outside and other',contractor:'Contractor',allCon:'All contractors',noCon:'No contractor',desc:'What is wrong',descPh:'Short: what and where',zone:'Where',save:'Save',cancel:'Cancel',close:'Close',
 needPhotoOrText:'Add a photo or a description',closeD:'Accept — done',reopen:'Reopen',fixPhoto:'📷 Photo after fix (optional)',
 comment:'Comment',moveTo:'Acceptance section',unsorted:'No section',startAccept:'Start acceptance',
 startAcceptHint:'Opens the checklist by section. Open construction defects stay listed and must be closed before acceptance ends.',
@@ -568,6 +569,15 @@ setInterval(()=>{ if(view==='board'&&me&&!DEMO&&!queue.length&&$('ov').classList
 /* ===== Планы вилл по типу (первая буква кода: A06 → тип A) ===== */
 const PLANS={A:['plans/A-1.jpg','plans/A-2.jpg'],B:['plans/B.jpg'],C:['plans/C.jpg']};
 const planOf=code=>PLANS[String(code||'').trim().charAt(0).toUpperCase()];
+// Помещения как подписаны на планах (по этажам); остальное — общий список: кухня, терраса, кровля, фасад, участок, другое
+const ROOMS={A:[['Living Room','Storage','Master Bedroom','Master Walk-in Closet','Master Bathroom','Guest Bathroom','Laundry','Electrical room','Pump Room','Staircase','Pool'],
+    ['Bedroom 1','Walk-in Closet 1','Bathroom 1','Bedroom 2','Walk-in Closet 2','Bathroom 2','Bedroom 3','Bathroom 3']],
+  B:[['Living room','Master Bedroom','Master bathroom','Bedroom 1','Bathroom 1','Bedroom 2','Bathroom 2','Guest Bathroom','Laundry','Electrical room','Pump Room','Pool']],
+  C:[['Living room','Master Bedroom','Master bathroom','Master Wardrobe','Bedroom 1','Bathroom 1','Bedroom 2','Bathroom 2','Bedroom 3','Bathroom 3','Guest Bathroom','Laundry','Storage 1','Storage 2','Electrical room','Pump Room','Wardrobe','Pool']]};
+function zoneChips(code){const fr=ROOMS[String(code||'').trim().charAt(0).toUpperCase()], ch=z=>`<button class="chip" data-z="${esc(z)}">${esc(z)}</button>`;
+  if(!fr) return t('zones').map(ch).join('');
+  return fr.map((l,i)=>(fr.length>1?`<span class="zh">${i+1} ${esc(t('floor'))}</span>`:'')+l.map(ch).join('')).join('')+
+    `<span class="zh">${esc(t('zMore'))}</span>`+[1,7,9,10,11,13].map(i=>ch(t('zones')[i])).join('')}
 function openPlan(code,fl){const l=planOf(code); if(!l) return; const ty=String(code).trim().charAt(0).toUpperCase(); fl=fl||0;
   $('pvT').textContent=t('planType')+' '+ty+(l.length>1?' · '+(fl+1)+' '+t('floor'):'');
   $('pvF').innerHTML=l.length>1?l.map((_,i)=>`<button data-fl="${i}" class="${i===fl?'on':''}">${i+1}</button>`).join(''):'';
@@ -636,7 +646,7 @@ function addSheet(ctx){
   sheet(`<h3>${esc(t('newDefect'))} · ${esc(v.code)}</h3><p class="ctx">${esc(c)}</p>
   <div class="phs" id="phs"></div>
   <label class="field"><span>${esc(t('desc'))}</span><textarea class="in" id="tx" placeholder="${esc(t('descPh'))}"></textarea></label>
-  <div class="field"><span class="mute" style="font-size:13px;display:flex;justify-content:space-between;align-items:center">${esc(t('zone'))}${planOf(v.code)?`<button class="lnk" style="padding:0;min-height:32px" data-plan>${esc(t('plan'))}</button>`:''}</span><div class="chips" id="zn" style="flex-wrap:wrap">${t('zones').map(z=>`<button class="chip" data-z="${esc(z)}">${esc(z)}</button>`).join('')}</div></div>
+  <div class="field"><span class="mute" style="font-size:13px;display:flex;justify-content:space-between;align-items:center">${esc(t('zone'))}${planOf(v.code)?`<button class="lnk" style="padding:0;min-height:32px" data-plan>${esc(t('plan'))}</button>`:''}</span><div class="chips" id="zn" style="flex-wrap:wrap">${zoneChips(v.code)}</div></div>
   <label class="field"><span>${esc(t('resp'))}</span><select class="in" id="rs">${respOpts('TBD')}</select></label>
   <label class="field"><span>${esc(t('contractor'))}</span><select class="in" id="cn">${conOpts('')}</select></label>
   <div class="row"><button class="btn ghost" data-act="cancel">${esc(t('cancel'))}</button><button class="btn acc" id="sv">${esc(t('save'))}</button></div><p class="err" id="adErr"></p>`);

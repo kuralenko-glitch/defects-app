@@ -1,5 +1,5 @@
 // Офлайн-кэш оболочки приложения. Данные идут напрямую в Apps Script.
-const C = 'defects-v19';
+const C = 'defects-v20';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
   './plans/A-1.jpg', './plans/A-2.jpg', './plans/B.jpg', './plans/C.jpg'];  // планы вилл — для работы без сети
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
