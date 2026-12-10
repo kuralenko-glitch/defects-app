@@ -200,7 +200,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 
 const T={ru:{appName:'Дефекты объектов',login:'Вход',name:'Имя',pin:'PIN-код',enter:'Войти',badPin:'Неверное имя или PIN',
 demo:'Демо-режим: всё хранится только на этом устройстве. PIN для всех — 1111.',villas:'Объекты',summary:'Сводка',logout:'Выйти',search:'Поиск объекта',all:'Все',
-Build:'Стройка',Acceptance:'Приёмка','Handed over':'Сдана',build:'Стройка',accept:'Приёмка',Check:'Проверка','In progress':'В процессе',Done:'Выполнено',Cancelled:'Отменено',openN:'открытых',resp:'Ответственный',toWork:'В работу',fixedToCheck:'Исправлено → на проверку',returnWork:'Вернуть в работу',cancelD:'Отменить',fx:'исправлено',newD:'Новые, на проверке',awaitFix:'Исправлены, ждут приёмки',inWork:'В работе',byResp:'По ответственным',verifyNote:'Принять или отменить может автор или админ',
+Build:'Стройка',Acceptance:'Приёмка','Handed over':'Сдана',build:'Стройка',accept:'Приёмка',Check:'Проверка','In progress':'В процессе',Done:'Выполнено',Cancelled:'Отменено',openN:'открытых',resp:'Ответственный',toWork:'В работу',fixedToCheck:'Исправлено → на проверку',returnWork:'Вернуть в работу',cancelD:'Отменить',fx:'исправлено',newD:'Новые, на проверке',awaitFix:'Исправлены, ждут приёмки',inWork:'В работе',byResp:'По ответственным',verifyNote:'Принять или отменить может только автор замечания',
 addDefect:'+ Дефект',newDefect:'Новый дефект',takePhoto:'📷 Сфотографировать',desc:'Что не так',descPh:'Коротко: что и где',zone:'Где',save:'Сохранить',cancel:'Отмена',close:'Закрыть',
 needPhotoOrText:'Добавьте фото или описание',closeD:'Принять — выполнено',reopen:'Открыть снова',fixPhoto:'📷 Фото после исправления (необязательно)',
 comment:'Комментарий',moveTo:'Раздел приёмки',unsorted:'Без раздела',startAccept:'Начать приёмку',
@@ -215,7 +215,7 @@ role_admin:'Админ',role_builder:'Construction team',role_architect:'Archite
 zones:['Гостиная','Кухня','Мастер-спальня','Спальня 1','Спальня 2','Спальня 3','Санузел','Терраса','Бассейн','Кровля','Фасад','Придомовая территория','Техпомещение','Другое'],days:'дн.'},
 en:{appName:'Site Defects',login:'Sign in',name:'Name',pin:'PIN',enter:'Sign in',badPin:'Wrong name or PIN',
 demo:'Demo mode: data stays on this device only. PIN for everyone is 1111.',villas:'Sites',summary:'Summary',logout:'Sign out',search:'Find site',all:'All',
-Build:'Construction',Acceptance:'Acceptance','Handed over':'Handed over',build:'Construction',accept:'Acceptance',Check:'Check','In progress':'In progress',Done:'Done',Cancelled:'Cancelled',openN:'open',resp:'Responsible',toWork:'Take into work',fixedToCheck:'Fixed → send for check',returnWork:'Back to work',cancelD:'Cancel',fx:'fixed',newD:'New, to check',awaitFix:'Fixed, awaiting acceptance',inWork:'In progress',byResp:'By responsible',verifyNote:'Only the author or an admin can accept or cancel',
+Build:'Construction',Acceptance:'Acceptance','Handed over':'Handed over',build:'Construction',accept:'Acceptance',Check:'Check','In progress':'In progress',Done:'Done',Cancelled:'Cancelled',openN:'open',resp:'Responsible',toWork:'Take into work',fixedToCheck:'Fixed → send for check',returnWork:'Back to work',cancelD:'Cancel',fx:'fixed',newD:'New, to check',awaitFix:'Fixed, awaiting acceptance',inWork:'In progress',byResp:'By responsible',verifyNote:'Only the author of the defect can accept or cancel',
 addDefect:'+ Defect',newDefect:'New defect',takePhoto:'📷 Take photo',desc:'What is wrong',descPh:'Short: what and where',zone:'Where',save:'Save',cancel:'Cancel',close:'Close',
 needPhotoOrText:'Add a photo or a description',closeD:'Accept — done',reopen:'Reopen',fixPhoto:'📷 Photo after fix (optional)',
 comment:'Comment',moveTo:'Acceptance section',unsorted:'No section',startAccept:'Start acceptance',
@@ -309,7 +309,7 @@ const vDefects=c=>cache.defects.filter(d=>d.villa===c);
 const isOpen=d=>d.status==='Check'||d.status==='In progress';
 const stCls=d=>'s-'+String(d.status||'').split(' ')[0]+(d.status==='Check'&&d.fixedBy?' fx':'');
 const stLbl=d=>t(d.status)+(d.status==='Check'&&d.fixedBy?' · '+t('fx'):'');
-const canVerify=d=>me&&(me.role==='admin'||(d.author===me.name&&me.role!=='contractor'));
+const canVerify=d=>me&&me.role!=='contractor'&&d.author===me.name; // проверяет только автор замечания
 const respOpts=sel=>['TBD'].concat(resp.length?resp:users.map(u=>u.name)).map(n=>`<option value="${esc(n)}" ${n===(sel||'TBD')?'selected':''}>${esc(n)}</option>`).join('');
 const age=d=>Math.floor((Date.now()-new Date(d.created).getTime())/864e5);
 const photoUrl=p=>!p?'':(p.indexOf('data:')===0?p:'https://drive.google.com/thumbnail?id='+encodeURIComponent(p)+'&sz=w1000');
