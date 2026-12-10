@@ -212,7 +212,7 @@ total:'Всего дефектов',awaiting:'Ждут проверки',older14
 villa:'Объект',progress:'Приёмка',noRight:'Нет прав для этого действия',reopenAccept:'Вернуть в приёмку',
 sample:'Демо-данные для примера. В рабочей версии объекты и люди берутся из Google-таблицы.',by:'Автор',fixedBy:'Исправил',closedBy:'Закрыл',
 role_admin:'Админ',role_builder:'Construction team',role_architect:'Architecture team',role_contractor:'Подрядчик',syncErr:'Ошибка связи с сервером',itemCtx:'Пункт чек-листа',
-zones:['Гостиная','Кухня','Спальня','Санузел','Терраса','Бассейн','Кровля','Фасад','Территория','Техпомещение','Другое'],days:'дн.'},
+zones:['Гостиная','Кухня','Мастер-спальня','Спальня 1','Спальня 2','Спальня 3','Санузел','Терраса','Бассейн','Кровля','Фасад','Придомовая территория','Техпомещение','Другое'],days:'дн.'},
 en:{appName:'Site Defects',login:'Sign in',name:'Name',pin:'PIN',enter:'Sign in',badPin:'Wrong name or PIN',
 demo:'Demo mode: data stays on this device only. PIN for everyone is 1111.',villas:'Sites',summary:'Summary',logout:'Sign out',search:'Find site',all:'All',
 Build:'Construction',Acceptance:'Acceptance','Handed over':'Handed over',build:'Construction',accept:'Acceptance',Check:'Check','In progress':'In progress',Done:'Done',Cancelled:'Cancelled',openN:'open',resp:'Responsible',toWork:'Take into work',fixedToCheck:'Fixed → send for check',returnWork:'Back to work',cancelD:'Cancel',fx:'fixed',newD:'New, to check',awaitFix:'Fixed, awaiting acceptance',inWork:'In progress',byResp:'By responsible',verifyNote:'Only the author or an admin can accept or cancel',
@@ -227,7 +227,7 @@ total:'Total defects',awaiting:'Awaiting check',older14:'Open over 14 days',inAc
 villa:'Site',progress:'Acceptance',noRight:'Not allowed for your role',reopenAccept:'Back to acceptance',
 sample:'Sample data for the demo. The live version takes sites and people from the Google Sheet.',by:'By',fixedBy:'Fixed by',closedBy:'Closed by',
 role_admin:'Admin',role_builder:'Construction team',role_architect:'Architecture team',role_contractor:'Contractor',syncErr:'Server connection error',itemCtx:'Checklist item',
-zones:['Living','Kitchen','Bedroom','Bathroom','Terrace','Pool','Roof','Facade','Grounds','Plant room','Other'],days:'d'}};
+zones:['Living room','Kitchen','Master bedroom','Bedroom 1','Bedroom 2','Bedroom 3','Bathroom','Terrace','Pool','Roof','Facade','Outdoor area','Technical room','Other'],days:'d'}};
 let lang=LS.get('lang','ru');
 const t=k=>(T[lang][k]!==undefined?T[lang][k]:(T.ru[k]!==undefined?T.ru[k]:k));
 const secName=id=>{const s=CL.sections.find(x=>x[0]===id);return s?(lang==='ru'?s[2]:s[1]):t('unsorted')};
@@ -249,12 +249,12 @@ function demoSeed(){
   return {users:[{name:'Vladimir',role:'admin',pin:'1111'},{name:'Mhor',role:'builder',pin:'1111'},{name:'Architect',role:'architect',pin:'1111'},{name:'SLK',role:'contractor',pin:'1111'}],
   villas:[{code:'A02',stage:'Build'},{code:'A05',stage:'Build'},{code:'B01',stage:'Acceptance'},{code:'B03',stage:'Handed over'},{code:'C02',stage:'Build'},{code:'C04',stage:'Build'},{code:'Infrastructure',stage:'Build'}],
   defects:[
-   {id:'s1',villa:'C02',created:d(18),author:'Mhor',stage:'Build',section:'',item:'',zone:t('zones')[3],text:'Плитка в душе бухтит у трапа',status:'In progress',resp:'SLK',photo:''},
-   {id:'s2',villa:'C02',created:d(6),author:'Vladimir',stage:'Build',section:'',item:'',zone:t('zones')[7],text:'Трещина в штукатурке над окном спальни',status:'Check',resp:'SLK',photo:'',fixedBy:'SLK',fixedAt:d(1)},
-   {id:'s3',villa:'C02',created:d(3),author:'Architect',stage:'Build',section:'',item:'',zone:t('zones')[4],text:'Ограждение террасы ниже 1,1 м',status:'Check',resp:'TBD',photo:''},
-   {id:'s4',villa:'B01',created:d(2),author:'Vladimir',stage:'Acceptance',section:'roof',item:'roof-4',zone:t('zones')[6],text:'Молниеприёмник не подключен к токоотводу',status:'In progress',resp:'SLK',photo:''},
+   {id:'s1',villa:'C02',created:d(18),author:'Mhor',stage:'Build',section:'',item:'',zone:t('zones')[6],text:'Плитка в душе бухтит у трапа',status:'In progress',resp:'SLK',photo:''},
+   {id:'s2',villa:'C02',created:d(6),author:'Vladimir',stage:'Build',section:'',item:'',zone:t('zones')[10],text:'Трещина в штукатурке над окном спальни',status:'Check',resp:'SLK',photo:'',fixedBy:'SLK',fixedAt:d(1)},
+   {id:'s3',villa:'C02',created:d(3),author:'Architect',stage:'Build',section:'',item:'',zone:t('zones')[7],text:'Ограждение террасы ниже 1,1 м',status:'Check',resp:'TBD',photo:''},
+   {id:'s4',villa:'B01',created:d(2),author:'Vladimir',stage:'Acceptance',section:'roof',item:'roof-4',zone:t('zones')[9],text:'Молниеприёмник не подключен к токоотводу',status:'In progress',resp:'SLK',photo:''},
    {id:'s5',villa:'B01',created:d(25),author:'Mhor',stage:'Build',section:'',item:'',zone:t('zones')[1],text:'Скол на столешнице',status:'Check',resp:'TBD',photo:''},
-   {id:'s6',villa:'A02',created:d(9),author:'Mhor',stage:'Build',section:'',item:'',zone:t('zones')[8],text:'Не убран строительный мусор у забора',status:'Done',resp:'SLK',photo:'',closedBy:'Mhor',closedAt:d(2)}],
+   {id:'s6',villa:'A02',created:d(9),author:'Mhor',stage:'Build',section:'',item:'',zone:t('zones')[11],text:'Не убран строительный мусор у забора',status:'Done',resp:'SLK',photo:'',closedBy:'Mhor',closedAt:d(2)}],
   acc:{B01:{'site-1':{st:'ok'},'site-2':{st:'ok'},'site-3':{st:'ok'},'roof-1':{st:'ok'},'roof-4':{st:'defect'}}}};
 }
 if(DEMO){ if(!cache){const s=demoSeed();users=s.users;cache={villas:s.villas,defects:s.defects,acc:s.acc};LS.set('users',users);LS.set('cache',cache)} }
