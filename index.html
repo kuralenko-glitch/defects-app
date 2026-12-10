@@ -168,6 +168,29 @@ th{font-size:12px;color:var(--mute);font-weight:600}
 tr.click{cursor:pointer}
 </style>
 <section id="vSummary" class="hide"></section>
+
+<style>
+body.board main{max-width:1600px}
+.tabs .wide{display:none} @media(min-width:900px){.tabs .wide{display:block}}
+#vBoard{font-size:16px}
+.tile.f{cursor:pointer;text-align:left;font:inherit;color:inherit}
+.tile.f.on{outline:3px solid var(--ink);outline-offset:-3px}
+.bf{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bf .in{width:auto;min-width:190px;min-height:44px}
+.bf .chips{margin:0}
+.bt{font-size:16px}
+.bt th,.bt td{text-align:left;vertical-align:middle}
+.bt tr.g td{background:var(--bg);font-weight:800;font-size:18px;padding:16px 8px 8px;cursor:pointer}
+.bt tr.g small{font-weight:600;color:var(--mute);font-size:14px;margin-left:12px}
+.bt td.ph{width:76px}
+.bt td.ph span{width:64px;height:64px;border-radius:8px;background:var(--bg) center/cover no-repeat;display:grid;place-items:center;color:var(--mute)}
+.bt td.ds b{font-weight:600;display:block;line-height:1.3}
+.bt td.ds small{color:var(--mute);font-size:13px}
+.bt select.in{min-height:40px;padding:6px 8px;font-size:15px;width:auto;max-width:210px}
+.bt .ag{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.bt .ag.old{color:var(--bad);font-weight:700}
+</style>
+<section id="vBoard" class="hide"></section>
 </main>
 
 <style>
@@ -184,7 +207,7 @@ tr.click{cursor:pointer}
 </style>
 <div id="ov" class="ov hide"><div class="sh" id="sh"></div></div>
 <div id="toast" class="toast hide"></div>
-<nav class="tabs hide" id="tabs"><button data-tab="villas" data-t="villas">Объекты</button><button data-tab="summary" data-t="summary">Сводка</button><button data-tab="logout" data-t="logout">Выйти</button></nav>
+<nav class="tabs hide" id="tabs"><button data-tab="villas" data-t="villas">Объекты</button><button data-tab="summary" data-t="summary">Сводка</button><button class="wide" data-tab="board" data-t="board">Планёрка</button><button data-tab="logout" data-t="logout">Выйти</button></nav>
 <button class="fab hide" id="fab"></button>
 
 <script>
@@ -212,7 +235,7 @@ total:'Всего дефектов',awaiting:'Ждут проверки',older14
 villa:'Объект',progress:'Приёмка',noRight:'Нет прав для этого действия',reopenAccept:'Вернуть в приёмку',
 sample:'Демо-данные для примера. В рабочей версии объекты и люди берутся из Google-таблицы.',by:'Автор',fixedBy:'Исправил',closedBy:'Закрыл',
 role_admin:'Админ',role_builder:'Construction team',role_architect:'Architecture team',role_contractor:'Подрядчик',syncErr:'Ошибка связи с сервером',itemCtx:'Пункт чек-листа',
-zones:['Гостиная','Кухня','Мастер-спальня','Спальня 1','Спальня 2','Спальня 3','Санузел','Терраса','Бассейн','Кровля','Фасад','Придомовая территория','Техпомещение','Другое'],days:'дн.'},
+zones:['Гостиная','Кухня','Мастер-спальня','Спальня 1','Спальня 2','Спальня 3','Санузел','Терраса','Бассейн','Кровля','Фасад','Придомовая территория','Техпомещение','Другое'],days:'дн.',board:'Планёрка',lead:'Главный',allObj:'Все объекты',allResp:'Все ответственные',fOpen:'Открытые',fClosed:'Закрытые',colDef:'Замечание',colBy:'Автор',colAge:'Дней',colSt:'Статус',boardHint:'Нажмите на строку, чтобы открыть замечание'},
 en:{appName:'Site Defects',login:'Sign in',name:'Name',pin:'PIN',enter:'Sign in',badPin:'Wrong name or PIN',
 demo:'Demo mode: data stays on this device only. PIN for everyone is 1111.',villas:'Sites',summary:'Summary',logout:'Sign out',search:'Find site',all:'All',
 Build:'Construction',Acceptance:'Acceptance','Handed over':'Handed over',build:'Construction',accept:'Acceptance',Check:'Check','In progress':'In progress',Done:'Done',Cancelled:'Cancelled',openN:'open',resp:'Responsible',toWork:'Take into work',fixedToCheck:'Fixed → send for check',returnWork:'Back to work',cancelD:'Cancel',fx:'fixed',newD:'New, to check',awaitFix:'Fixed, awaiting acceptance',inWork:'In progress',byResp:'By responsible',verifyNote:'Only the author of the defect can accept or cancel',
@@ -227,7 +250,7 @@ total:'Total defects',awaiting:'Awaiting check',older14:'Open over 14 days',inAc
 villa:'Site',progress:'Acceptance',noRight:'Not allowed for your role',reopenAccept:'Back to acceptance',
 sample:'Sample data for the demo. The live version takes sites and people from the Google Sheet.',by:'By',fixedBy:'Fixed by',closedBy:'Closed by',
 role_admin:'Admin',role_builder:'Construction team',role_architect:'Architecture team',role_contractor:'Contractor',syncErr:'Server connection error',itemCtx:'Checklist item',
-zones:['Living room','Kitchen','Master bedroom','Bedroom 1','Bedroom 2','Bedroom 3','Bathroom','Terrace','Pool','Roof','Facade','Outdoor area','Technical room','Other'],days:'d'}};
+zones:['Living room','Kitchen','Master bedroom','Bedroom 1','Bedroom 2','Bedroom 3','Bathroom','Terrace','Pool','Roof','Facade','Outdoor area','Technical room','Other'],days:'d',board:'Meeting',lead:'Lead',allObj:'All sites',allResp:'All responsible',fOpen:'Open',fClosed:'Closed',colDef:'Defect',colBy:'Author',colAge:'Days',colSt:'Status',boardHint:'Click a row to open the defect'}};
 let lang=LS.get('lang','ru');
 const t=k=>(T[lang][k]!==undefined?T[lang][k]:(T.ru[k]!==undefined?T.ru[k]:k));
 const secName=id=>{const s=CL.sections.find(x=>x[0]===id);return s?(lang==='ru'?s[2]:s[1]):t('unsorted')};
@@ -302,14 +325,15 @@ setInterval(()=>{ if(me&&!DEMO){ queue.length?flush():pull() } },60000);
 const can=a=>{const r=me&&me.role; if(r==='contractor') return a==='add'||a==='fix'||a==='work'; return true};
 
 /* ===== Навигация ===== */
-let view=me?'villas':'login', villaCode=null, mode='build', showClosed=false, stageFilter='all';
-function go(v,code){view=v; if(code) villaCode=code; if(v==='villa'){const vv=villa(); mode=vv&&vv.stage!=='Build'?'accept':'build'} scrollTo(0,0); render()}
+let view=me?(location.hash==='#board'?'board':'villas'):'login', villaCode=null, mode='build', showClosed=false, stageFilter='all';
+function go(v,code){view=v; if(code) villaCode=code; history.replaceState(null,'',location.pathname+location.search+(v==='board'?'#board':'')); if(v==='villa'){const vv=villa(); mode=vv&&vv.stage!=='Build'?'accept':'build'} scrollTo(0,0); render()}
 const villa=()=>cache&&cache.villas.find(v=>v.code===villaCode);
 const vDefects=c=>cache.defects.filter(d=>d.villa===c);
 const isOpen=d=>d.status==='Check'||d.status==='In progress';
 const stCls=d=>'s-'+String(d.status||'').split(' ')[0]+(d.status==='Check'&&d.fixedBy?' fx':'');
 const stLbl=d=>t(d.status)+(d.status==='Check'&&d.fixedBy?' · '+t('fx'):'');
 const canVerify=d=>me&&me.role!=='contractor'&&d.author===me.name; // проверяет только автор замечания
+const boardAdmin=()=>view==='board'&&me&&me.role==='admin'; // исключение: на планёрке админ закрывает за автора
 const respOpts=sel=>['TBD'].concat(resp.length?resp:users.map(u=>u.name)).map(n=>`<option value="${esc(n)}" ${n===(sel||'TBD')?'selected':''}>${esc(n)}</option>`).join('');
 const age=d=>Math.floor((Date.now()-new Date(d.created).getTime())/864e5);
 const photoUrl=p=>!p?'':(p.indexOf('data:')===0?p:'https://drive.google.com/thumbnail?id='+encodeURIComponent(p)+'&sz=w1000');
@@ -319,7 +343,8 @@ function render(){
   document.documentElement.lang=lang; $('langBtn').textContent=lang==='ru'?'EN':'RU';
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
   document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));
-  ['vLogin','vVillas','vVilla','vSummary'].forEach(id=>$(id).classList.add('hide'));
+  ['vLogin','vVillas','vVilla','vSummary','vBoard'].forEach(id=>$(id).classList.add('hide'));
+  document.body.classList.toggle('board',view==='board');
   $('back').classList.toggle('hide',view!=='villa');
   $('syncBtn').classList.toggle('hide',view==='login'||DEMO);
   $('tabs').classList.toggle('hide',view==='login');
@@ -330,6 +355,7 @@ function render(){
   if(view==='villas') rVillas();
   if(view==='villa') rVilla();
   if(view==='summary') rSummary();
+  if(view==='board') rBoard();
 }
 
 function rLogin(){
@@ -430,6 +456,45 @@ function rSummary(){
   el.innerHTML=h;
 }
 
+/* ===== Планёрка: все замечания на большом экране, правки сразу уходят в таблицу ===== */
+const bf={villa:'',resp:'',st:'open',q:''};
+const BST={open:isOpen,new:d=>d.status==='Check'&&!d.fixedBy,work:d=>d.status==='In progress',fix:d=>d.status==='Check'&&!!d.fixedBy,old:d=>isOpen(d)&&age(d)>=14,closed:d=>d.status==='Done'||d.status==='Cancelled',all:()=>true};
+const bRank=d=>d.status==='Check'&&!d.fixedBy?0:d.status==='Check'?1:d.status==='In progress'?2:3;
+function rBoard(){
+  const el=$('vBoard'); el.classList.remove('hide'); $('ttl').innerHTML=esc(t('board'))+`<small>${esc(me.name)} · ${esc(t('role_'+me.role))}</small>`;
+  if(!$('bTable')) el.innerHTML=`<div class="tiles" id="bTiles"></div><div class="bf"><select class="in" id="bVilla"></select><select class="in" id="bResp"></select><input class="in" id="bQ" type="search"><div class="chips" id="bSt"></div></div><div id="bTable"></div><p class="sample">${esc(t('boardHint'))}</p>`;
+  const ds=cache.defects, cnt=k=>ds.filter(BST[k]).length;
+  $('bTiles').innerHTML=[['new','newD','var(--bad)'],['work','inWork','#1a3fa0'],['fix','awaitFix','var(--warn)'],['old','older14','']].map(([k,l,c])=>`<button class="tile f ${bf.st===k?'on':''}" data-bst="${k}"><b style="color:${c||'inherit'}">${cnt(k)}</b><span>${esc(t(l))}</span></button>`).join('');
+  const sel=(id,opts,val)=>{const e=$(id); if(document.activeElement!==e) e.innerHTML=opts.map(([v,l])=>`<option value="${esc(v)}" ${v===val?'selected':''}>${esc(l)}</option>`).join('')};
+  sel('bVilla',[['',t('allObj')]].concat(cache.villas.map(v=>[v.code,v.code])),bf.villa);
+  sel('bResp',[['',t('allResp')],['TBD','TBD']].concat((resp.length?resp:users.map(u=>u.name)).map(n=>[n,n])),bf.resp);
+  $('bQ').placeholder='🔍'; 
+  $('bSt').innerHTML=[['open','fOpen'],['new','Check'],['work','In progress'],['fix','fx'],['closed','fClosed'],['all','all']].map(([k,l])=>`<button class="chip ${bf.st===k?'on':''}" data-bst="${k}">${esc(t(l))}</button>`).join('');
+  bTable();
+}
+function bTable(){
+  const q=bf.q.toLowerCase();
+  const list=cache.defects.filter(d=>BST[bf.st](d)&&(!bf.villa||d.villa===bf.villa)&&(!bf.resp||(d.resp||'TBD')===bf.resp)&&(!q||[d.text,d.zone,d.author,d.resp,d.villa].join(' ').toLowerCase().includes(q)));
+  const opts=['TBD'].concat(resp.length?resp:users.map(u=>u.name));
+  let h=`<table class="bt"><thead><tr><th></th><th>${esc(t('colDef'))}</th><th>${esc(t('colBy'))}</th><th>${esc(t('resp'))}</th><th>${esc(t('colSt'))}</th><th>${esc(t('colAge'))}</th></tr></thead><tbody>`;
+  cache.villas.forEach(v=>{
+    const rows=list.filter(d=>d.villa===v.code).sort((a,b)=>bRank(a)-bRank(b)||a.created.localeCompare(b.created)); if(!rows.length) return;
+    const open=vDefects(v.code).filter(isOpen).length;
+    h+=`<tr class="g" data-villa="${esc(v.code)}"><td colspan="6">${esc(v.code)}<small>${esc(t(v.stage))} · ${esc(t('lead'))}: ${esc(v.lead||'—')} · ${open} ${esc(t('openN'))}</small></td></tr>`;
+    h+=rows.map(d=>{const p=photoUrl(d.photo), ctx=d.item?itemName(d.item):(d.section?secName(d.section):t(d.stage==='Build'?'build':'accept')), a=age(d), r=d.resp||'TBD';
+      const rs=me.role!=='contractor'?`<select class="in" data-rs="${esc(d.id)}">${(opts.indexOf(r)<0?[r]:[]).concat(opts).map(n=>`<option value="${esc(n)}" ${n===r?'selected':''}>${esc(n)}</option>`).join('')}</select>`:esc(r);
+      return `<tr class="click" data-def="${esc(d.id)}"><td class="ph"><span style="${p?`background-image:url('${esc(p)}')`:''}">${p?'':'⚑'}</span></td><td class="ds"><b>${esc(d.text||'—')}</b><small>${esc(ctx)}${d.zone?' · '+esc(d.zone):''} · ${esc(fmt(d.created))}</small></td><td>${esc(d.author)}</td><td>${rs}</td><td><span class="st ${stCls(d)}">${esc(stLbl(d))}</span></td><td class="ag ${isOpen(d)&&a>=14?'old':''}">${a}</td></tr>`}).join('');
+  });
+  $('bTable').innerHTML=list.length?h+'</tbody></table>':`<div class="empty">${esc(t('noDefects'))}</div>`;
+}
+$('vBoard').addEventListener('change',e=>{const x=e.target;
+  if(x.dataset.rs){doOp({t:'upd',id:x.dataset.rs,patch:{resp:x.value}});toast(t('saved'));return}
+  if(x.id==='bVilla'){bf.villa=x.value;bTable()} if(x.id==='bResp'){bf.resp=x.value;bTable()}});
+$('vBoard').addEventListener('input',e=>{if(e.target.id==='bQ'){bf.q=e.target.value.trim();bTable()}});
+$('vBoard').addEventListener('click',e=>{const b=e.target.closest('[data-bst]'); if(b){bf.st=bf.st===b.dataset.bst&&b.classList.contains('f')?'open':b.dataset.bst; rBoard()}});
+// на планёрке обновляемся чаще, но не трогаем экран, пока что-то открыто или выбирается
+setInterval(()=>{ if(view==='board'&&me&&!DEMO&&!queue.length&&$('ov').classList.contains('hide')&&!/SELECT|INPUT/.test((document.activeElement||{}).tagName||'')) pull() },20000);
+
 /* ===== Листы (модальные окна) ===== */
 function sheet(html){$('sh').onclick=null;$('sh').innerHTML=html;$('ov').classList.remove('hide')}
 function closeSheet(){$('ov').classList.add('hide');$('sh').innerHTML=''}
@@ -460,7 +525,8 @@ function defSheet(id){
   const p=photoUrl(d.photo), fp=photoUrl(d.fixPhoto);
   const ctx=d.item?itemName(d.item):(d.section?secName(d.section):t(d.stage==='Build'?'build':'accept'));
   let acts='';
-  const ver=canVerify(d), fixed=d.status==='Check'&&d.fixedBy;
+  const ver=canVerify(d)||boardAdmin(), fixed=d.status==='Check'&&d.fixedBy;
+  const U=patch=>doOp({t:'upd',id,patch,board:view==='board'}), who=me.name+(canVerify(d)?'':' ('+t('board')+')');
   if(d.status==='Check'&&!fixed) acts+=`<button class="btn" data-act="work">${esc(t('toWork'))}</button>`+(ver?`<div class="row" style="margin-top:8px"><button class="btn ghost" data-act="cancelD">${esc(t('cancelD'))}</button><button class="btn ok" data-act="closeD">${esc(t('closeD'))}</button></div>`:'');
   if(d.status==='In progress') acts+=`<label class="pick" style="min-height:90px"><span>${esc(t('fixPhoto'))}</span><input type="file" accept="image/*" capture="environment" id="fph"></label><button class="btn" data-act="fix">${esc(t('fixedToCheck'))}</button>`+(ver?`<button class="btn ghost" style="margin-top:8px" data-act="cancelD">${esc(t('cancelD'))}</button>`:'');
   if(fixed) acts+=ver?`<div class="row"><button class="btn ghost" data-act="work">${esc(t('returnWork'))}</button><button class="btn ok" data-act="closeD">${esc(t('closeD'))}</button></div>`:`<p class="note">${esc(t('verifyNote'))}</p>`;
@@ -478,10 +544,10 @@ function defSheet(id){
   if($('rsp')) $('rsp').onchange=()=>{doOp({t:'upd',id,patch:{resp:$('rsp').value}});toast(t('saved'))};
   if($('mv')) $('mv').onchange=()=>doOp({t:'upd',id,patch:{section:$('mv').value}});
   $('sh').onclick=e=>{const a=e.target.closest('[data-act]'); if(!a) return; const cm=$('cm')?$('cm').value.trim():''; const c=cm?{comment:cm}:{};
-    if(a.dataset.act==='work'){doOp({t:'upd',id,patch:Object.assign({status:'In progress',fixedBy:'',fixedAt:'',closedBy:'',closedAt:''},c)});closeSheet()}
-    if(a.dataset.act==='fix'){doOp({t:'upd',id,patch:Object.assign({status:'Check',fixedBy:me.name,fixedAt:now()},fixPhoto?{fixPhoto}:{},c)});closeSheet()}
-    if(a.dataset.act==='closeD'){doOp({t:'upd',id,patch:Object.assign({status:'Done',closedBy:me.name,closedAt:now()},c)});closeSheet()}
-    if(a.dataset.act==='cancelD'){doOp({t:'upd',id,patch:Object.assign({status:'Cancelled',closedBy:me.name,closedAt:now()},c)});closeSheet()}
+    if(a.dataset.act==='work'){U(Object.assign({status:'In progress',fixedBy:'',fixedAt:'',closedBy:'',closedAt:''},c));closeSheet()}
+    if(a.dataset.act==='fix'){U(Object.assign({status:'Check',fixedBy:me.name,fixedAt:now()},fixPhoto?{fixPhoto}:{},c));closeSheet()}
+    if(a.dataset.act==='closeD'){U(Object.assign({status:'Done',closedBy:who,closedAt:now()},c));closeSheet()}
+    if(a.dataset.act==='cancelD'){U(Object.assign({status:'Cancelled',closedBy:who,closedAt:now()},c));closeSheet()}
     if(a.dataset.act==='cancel') closeSheet();
   };
 }
@@ -490,6 +556,7 @@ let tm; function toast(s){const e=$('toast');e.textContent=s;e.classList.remove(
 
 /* ===== События ===== */
 document.addEventListener('click',e=>{
+  if(e.target.closest('select,input,textarea')) return;
   const b=e.target.closest('button,[data-villa],[data-def]'); if(!b||b.closest('#sh')&&!b.dataset.act) return;
   if(b.dataset.villa) return go('villa',b.dataset.villa);
   if(b.dataset.def) return defSheet(b.dataset.def);
