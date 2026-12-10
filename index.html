@@ -232,7 +232,7 @@ comment:'Комментарий',moveTo:'Раздел приёмки',unsorted:'
 startAcceptHint:'Откроется чек-лист по разделам. Открытые дефекты стройки останутся в списке — их нужно закрыть до конца приёмки.',
 tails:'Хвосты со стройки',tailsHint:'Открытые дефекты со стройки. Закройте их или разнесите по разделам.',checked:'проверено',finish:'Завершить приёмку',
 cantFinish:'Пока нельзя завершить:',notChecked:'не проверено пунктов',openLeft:'не закрыто дефектов',finished:'Объект сдан',ok:'Ок',defect:'Дефект',na:'Н/П',
-noDefects:'Дефектов нет',showClosed:'Показать выполненные и отменённые',hideClosed:'Скрыть выполненные',offline:'Нет связи: {n} изм. ждут отправки',saved:'Сохранено',
+noDefects:'Дефектов нет',showClosed:'Показать выполненные и отменённые',hideClosed:'Скрыть выполненные',offline:'Нет связи: {n} изм. ждут отправки',memFull:'Память телефона заполнена — подключитесь к сети',saved:'Сохранено',
 total:'Всего дефектов',awaiting:'Ждут проверки',older14:'Открыты дольше 14 дней',inAccept:'Объектов на приёмке',bySection:'Открытые дефекты по разделам',byVilla:'По объектам',
 villa:'Объект',progress:'Приёмка',noRight:'Нет прав для этого действия',reopenAccept:'Вернуть в приёмку',
 sample:'Демо-данные для примера. В рабочей версии объекты и люди берутся из Google-таблицы.',by:'Автор',fixedBy:'Исправил',closedBy:'Закрыл',
@@ -247,7 +247,7 @@ comment:'Comment',moveTo:'Acceptance section',unsorted:'No section',startAccept:
 startAcceptHint:'Opens the checklist by section. Open construction defects stay listed and must be closed before acceptance ends.',
 tails:'Leftovers from construction',tailsHint:'Open construction defects. Close them or assign them to sections.',checked:'checked',finish:'Finish acceptance',
 cantFinish:'Cannot finish yet:',notChecked:'items not checked',openLeft:'defects not closed',finished:'Site handed over',ok:'OK',defect:'Defect',na:'N/A',
-noDefects:'No defects',showClosed:'Show done & cancelled',hideClosed:'Hide done',offline:'Offline: {n} changes waiting',saved:'Saved',
+noDefects:'No defects',showClosed:'Show done & cancelled',hideClosed:'Hide done',offline:'Offline: {n} changes waiting',memFull:'Phone memory is full - connect to the internet',saved:'Saved',
 total:'Total defects',awaiting:'Awaiting check',older14:'Open over 14 days',inAccept:'Sites in acceptance',bySection:'Open defects by section',byVilla:'By site',
 villa:'Site',progress:'Acceptance',noRight:'Not allowed for your role',reopenAccept:'Back to acceptance',
 sample:'Sample data for the demo. The live version takes sites and people from the Google Sheet.',by:'By',fixedBy:'Fixed by',closedBy:'Closed by',
@@ -283,7 +283,7 @@ function demoSeed(){
   acc:{B01:{'site-1':{st:'ok'},'site-2':{st:'ok'},'site-3':{st:'ok'},'roof-1':{st:'ok'},'roof-4':{st:'defect'}}}};
 }
 if(DEMO){ if(!cache){const s=demoSeed();users=s.users;cache={villas:s.villas,defects:s.defects,acc:s.acc};LS.set('users',users);LS.set('cache',cache)} }
-const save=()=>{LS.set('cache',cache);if(!LS.set('queue',queue))toast('⚠ Память телефона заполнена — подключитесь к сети')};
+const save=()=>{LS.set('cache',cache);if(!LS.set('queue',queue))toast('⚠ '+t('memFull'))};
 
 async function call(action,body){
   const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action},body||{}))});
