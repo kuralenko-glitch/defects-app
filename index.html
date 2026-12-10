@@ -120,7 +120,7 @@ textarea.in{min-height:84px;resize:vertical}
 </style>
 <section id="vVilla" class="hide">
   <div class="seg" id="seg"><button data-mode="build" data-t="build">Стройка</button><button data-mode="accept" data-t="accept">Приёмка</button></div>
-  <div style="text-align:right;margin:-6px 0 4px"><button class="lnk" id="vPdf">📄 PDF</button></div>
+  <div style="display:flex;justify-content:flex-end;gap:18px;margin:-6px 0 4px"><button class="lnk hide" id="vPlan"></button><button class="lnk" id="vPdf">📄 PDF</button></div>
   <div id="pBuild">
     <div class="dl" id="buildList"></div>
     <button class="lnk" id="toggleClosed"></button>
@@ -217,6 +217,17 @@ body.board main{max-width:1600px}
 .toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;max-width:90vw}
 </style>
 <div id="ov" class="ov hide"><div class="sh" id="sh"></div></div>
+<style>
+.pv{position:fixed;inset:0;z-index:60;background:#fff;display:flex;flex-direction:column}
+.pv.hide{display:none}
+.pvb{display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px) 14px;padding-top:calc(10px + env(safe-area-inset-top));border-bottom:1px solid #ddd;color:#111;background:#fff}
+.pvb b{font-size:17px;flex:1}
+.pvb button{min-height:40px;min-width:44px;border:1px solid #ccc;background:#fff;color:#111;border-radius:10px;font-size:16px;font-weight:700;padding:0 10px}
+.pvb button.on{background:#111;color:#fff;border-color:#111}
+.pvs{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff}
+.pvs img{display:block;max-width:none;height:auto}
+</style>
+<div id="pv" class="pv hide"><div class="pvb"><b id="pvT"></b><span id="pvF" style="display:flex;gap:6px"></span><button id="pvZ">＋</button><button id="pvX">✕</button></div><div class="pvs" id="pvS"><img id="pvI" alt=""></div></div>
 <div id="toast" class="toast hide"></div>
 <nav class="tabs hide" id="tabs"><button data-tab="villas" data-t="villas">Объекты</button><button data-tab="summary" data-t="summary">Сводка</button><button class="wide" data-tab="board" data-t="board">Планёрка</button><button data-tab="logout" data-t="logout">Выйти</button></nav>
 <button class="fab hide" id="fab"></button>
@@ -235,7 +246,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const T={ru:{appName:'Дефекты объектов',login:'Вход',name:'Имя',pin:'PIN-код',enter:'Войти',badPin:'Неверное имя или PIN',
 demo:'Демо-режим: всё хранится только на этом устройстве. PIN для всех — 1111.',villas:'Объекты',summary:'Сводка',logout:'Выйти',search:'Поиск объекта',all:'Все',
 Build:'Стройка',Acceptance:'Приёмка','Handed over':'Сдана',build:'Стройка',accept:'Приёмка',Check:'Проверка','In progress':'В процессе',Done:'Выполнено',Cancelled:'Отменено',openN:'открытых',resp:'Ответственный',toWork:'В работу',fixedToCheck:'Исправлено → на проверку',returnWork:'Вернуть в работу',cancelD:'Отменить',fx:'исправлено',newD:'Новые, на проверке',awaitFix:'Исправлены, ждут приёмки',inWork:'В работе',byResp:'По ответственным',verifyNote:'Принять или отменить может только автор замечания',
-addDefect:'+ Дефект',newDefect:'Новый дефект',takePhoto:'📷 Сфотографировать',addPhoto:'+ Фото',pdfMaking:'Готовлю PDF с фото… это может занять до минуты',pdfReady:'PDF готов',sendPdf:'📤 Отправить PDF',openPdf:'Открыть PDF',pdfFail:'Не удалось сделать PDF. Проверьте интернет и попробуйте ещё раз',pdfUnsent:'Часть изменений ещё не отправлена на сервер и в PDF не попала',needNet:'Нужен интернет',share:'📤 Поделиться',shareReady:'📤 Отправить',preparing:'Готовлю фото…',copied:'Текст скопирован',colPh:'Фото',pdfTitle:'Замечания',pdfItems:'шт.',contractor:'Подрядчик',allCon:'Все подрядчики',noCon:'Без подрядчика',desc:'Что не так',descPh:'Коротко: что и где',zone:'Где',save:'Сохранить',cancel:'Отмена',close:'Закрыть',
+addDefect:'+ Дефект',newDefect:'Новый дефект',takePhoto:'📷 Сфотографировать',addPhoto:'+ Фото',pdfMaking:'Готовлю PDF с фото… это может занять до минуты',pdfReady:'PDF готов',sendPdf:'📤 Отправить PDF',openPdf:'Открыть PDF',pdfFail:'Не удалось сделать PDF. Проверьте интернет и попробуйте ещё раз',pdfUnsent:'Часть изменений ещё не отправлена на сервер и в PDF не попала',needNet:'Нужен интернет',share:'📤 Поделиться',shareReady:'📤 Отправить',preparing:'Готовлю фото…',copied:'Текст скопирован',colPh:'Фото',pdfTitle:'Замечания',pdfItems:'шт.',plan:'🗺 План',planType:'Тип',floor:'этаж',contractor:'Подрядчик',allCon:'Все подрядчики',noCon:'Без подрядчика',desc:'Что не так',descPh:'Коротко: что и где',zone:'Где',save:'Сохранить',cancel:'Отмена',close:'Закрыть',
 needPhotoOrText:'Добавьте фото или описание',closeD:'Принять — выполнено',reopen:'Открыть снова',fixPhoto:'📷 Фото после исправления (необязательно)',
 comment:'Комментарий',moveTo:'Раздел приёмки',unsorted:'Без раздела',startAccept:'Начать приёмку',
 startAcceptHint:'Откроется чек-лист по разделам. Открытые дефекты стройки останутся в списке — их нужно закрыть до конца приёмки.',
@@ -250,7 +261,7 @@ zones:['Гостиная','Кухня','Мастер-спальня','Спаль
 en:{appName:'Site Defects',login:'Sign in',name:'Name',pin:'PIN',enter:'Sign in',badPin:'Wrong name or PIN',
 demo:'Demo mode: data stays on this device only. PIN for everyone is 1111.',villas:'Sites',summary:'Summary',logout:'Sign out',search:'Find site',all:'All',
 Build:'Construction',Acceptance:'Acceptance','Handed over':'Handed over',build:'Construction',accept:'Acceptance',Check:'Check','In progress':'In progress',Done:'Done',Cancelled:'Cancelled',openN:'open',resp:'Responsible',toWork:'Take into work',fixedToCheck:'Fixed → send for check',returnWork:'Back to work',cancelD:'Cancel',fx:'fixed',newD:'New, to check',awaitFix:'Fixed, awaiting acceptance',inWork:'In progress',byResp:'By responsible',verifyNote:'Only the author of the defect can accept or cancel',
-addDefect:'+ Defect',newDefect:'New defect',takePhoto:'📷 Take photo',addPhoto:'+ Photo',pdfMaking:'Making PDF with photos… this can take up to a minute',pdfReady:'PDF is ready',sendPdf:'📤 Send PDF',openPdf:'Open PDF',pdfFail:'Could not make the PDF. Check the internet and try again',pdfUnsent:'Some changes are not sent to the server yet and are not in the PDF',needNet:'Internet is needed',share:'📤 Share',shareReady:'📤 Send',preparing:'Preparing photos…',copied:'Text copied',colPh:'Photo',pdfTitle:'Defects',pdfItems:'items',contractor:'Contractor',allCon:'All contractors',noCon:'No contractor',desc:'What is wrong',descPh:'Short: what and where',zone:'Where',save:'Save',cancel:'Cancel',close:'Close',
+addDefect:'+ Defect',newDefect:'New defect',takePhoto:'📷 Take photo',addPhoto:'+ Photo',pdfMaking:'Making PDF with photos… this can take up to a minute',pdfReady:'PDF is ready',sendPdf:'📤 Send PDF',openPdf:'Open PDF',pdfFail:'Could not make the PDF. Check the internet and try again',pdfUnsent:'Some changes are not sent to the server yet and are not in the PDF',needNet:'Internet is needed',share:'📤 Share',shareReady:'📤 Send',preparing:'Preparing photos…',copied:'Text copied',colPh:'Photo',pdfTitle:'Defects',pdfItems:'items',plan:'🗺 Plan',planType:'Type',floor:'floor',contractor:'Contractor',allCon:'All contractors',noCon:'No contractor',desc:'What is wrong',descPh:'Short: what and where',zone:'Where',save:'Save',cancel:'Cancel',close:'Close',
 needPhotoOrText:'Add a photo or a description',closeD:'Accept — done',reopen:'Reopen',fixPhoto:'📷 Photo after fix (optional)',
 comment:'Comment',moveTo:'Acceptance section',unsorted:'No section',startAccept:'Start acceptance',
 startAcceptHint:'Opens the checklist by section. Open construction defects stay listed and must be closed before acceptance ends.',
@@ -441,7 +452,7 @@ function dCard(d){
 
 function rVilla(){
   const v=villa(); if(!v) return go('villas');
-  $('vVilla').classList.remove('hide'); $('ttl').innerHTML=`${esc(v.code)}<small>${esc(t(v.stage))}${v.lead?' · 👤 '+esc(v.lead):''}</small>`;
+  $('vVilla').classList.remove('hide'); $('vPlan').textContent=t('plan'); $('vPlan').classList.toggle('hide',!planOf(v.code)); $('ttl').innerHTML=`${esc(v.code)}<small>${esc(t(v.stage))}${v.lead?' · 👤 '+esc(v.lead):''}</small>`;
   document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
   $('pBuild').classList.toggle('hide',mode!=='build'); $('pAccept').classList.toggle('hide',mode!=='accept');
   const fab=$('fab');
@@ -554,6 +565,23 @@ $('vBoard').addEventListener('click',e=>{if(e.target.id==='bPdf'){
 // на планёрке обновляемся чаще, но не трогаем экран, пока что-то открыто или выбирается
 setInterval(()=>{ if(view==='board'&&me&&!DEMO&&!queue.length&&$('ov').classList.contains('hide')&&!/SELECT|INPUT/.test((document.activeElement||{}).tagName||'')) pull() },20000);
 
+/* ===== Планы вилл по типу (первая буква кода: A06 → тип A) ===== */
+const PLANS={A:['plans/A-1.jpg','plans/A-2.jpg'],B:['plans/B.jpg'],C:['plans/C.jpg']};
+const planOf=code=>PLANS[String(code||'').trim().charAt(0).toUpperCase()];
+function openPlan(code,fl){const l=planOf(code); if(!l) return; const ty=String(code).trim().charAt(0).toUpperCase(); fl=fl||0;
+  $('pvT').textContent=t('planType')+' '+ty+(l.length>1?' · '+(fl+1)+' '+t('floor'):'');
+  $('pvF').innerHTML=l.length>1?l.map((_,i)=>`<button data-fl="${i}" class="${i===fl?'on':''}">${i+1}</button>`).join(''):'';
+  $('pvF').onclick=e=>{const b=e.target.closest('[data-fl]'); if(b) openPlan(code,+b.dataset.fl)};
+  const i=$('pvI'); i.onload=()=>fitPlan(false); i.src=l[fl]; $('pv').classList.remove('hide'); if(i.complete&&i.naturalWidth) fitPlan(false)}
+// по умолчанию план на всю высоту экрана (листается вбок), ＋ — ещё крупнее; двойное нажатие тоже переключает
+function fitPlan(big){const i=$('pvI'), sc=$('pvS'); if(!i.naturalWidth) return;
+  const fit=Math.max(sc.clientWidth, sc.clientHeight*i.naturalWidth/i.naturalHeight), w=Math.round(big?fit*1.8:fit);
+  const cx=(sc.scrollLeft+sc.clientWidth/2)/(i.offsetWidth||1), cy=(sc.scrollTop+sc.clientHeight/2)/(i.offsetHeight||1);
+  i.style.width=w+'px'; i.dataset.big=big?'1':''; $('pvZ').textContent=big?'－':'＋';
+  sc.scrollLeft=cx*i.offsetWidth-sc.clientWidth/2; sc.scrollTop=cy*i.offsetHeight-sc.clientHeight/2}
+function zoomPlan(){fitPlan(!$('pvI').dataset.big)}
+$('pvZ').onclick=zoomPlan; $('pvI').ondblclick=zoomPlan; $('pvX').onclick=()=>$('pv').classList.add('hide');
+
 /* ===== Экспорт в PDF и «Поделиться» ===== */
 const b64File=(b64,name,type)=>{const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new File([u],name,{type})};
 const canFiles=f=>!!(navigator.canShare&&navigator.canShare({files:f}));
@@ -608,7 +636,7 @@ function addSheet(ctx){
   sheet(`<h3>${esc(t('newDefect'))} · ${esc(v.code)}</h3><p class="ctx">${esc(c)}</p>
   <div class="phs" id="phs"></div>
   <label class="field"><span>${esc(t('desc'))}</span><textarea class="in" id="tx" placeholder="${esc(t('descPh'))}"></textarea></label>
-  <div class="field"><span class="mute" style="font-size:13px">${esc(t('zone'))}</span><div class="chips" id="zn" style="flex-wrap:wrap">${t('zones').map(z=>`<button class="chip" data-z="${esc(z)}">${esc(z)}</button>`).join('')}</div></div>
+  <div class="field"><span class="mute" style="font-size:13px;display:flex;justify-content:space-between;align-items:center">${esc(t('zone'))}${planOf(v.code)?`<button class="lnk" style="padding:0;min-height:32px" data-plan>${esc(t('plan'))}</button>`:''}</span><div class="chips" id="zn" style="flex-wrap:wrap">${t('zones').map(z=>`<button class="chip" data-z="${esc(z)}">${esc(z)}</button>`).join('')}</div></div>
   <label class="field"><span>${esc(t('resp'))}</span><select class="in" id="rs">${respOpts('TBD')}</select></label>
   <label class="field"><span>${esc(t('contractor'))}</span><select class="in" id="cn">${conOpts('')}</select></label>
   <div class="row"><button class="btn ghost" data-act="cancel">${esc(t('cancel'))}</button><button class="btn acc" id="sv">${esc(t('save'))}</button></div><p class="err" id="adErr"></p>`);
@@ -617,6 +645,7 @@ function addSheet(ctx){
     if($('ph')) $('ph').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{photos.push(await shrink(f));drawPh()}catch(x){toast('Фото не читается')}}};
   drawPh();
   $('phs').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;e.preventDefault();photos.splice(+b.dataset.rm,1);drawPh()};
+  $('sh').querySelectorAll('[data-plan]').forEach(b=>b.onclick=e=>{e.preventDefault();openPlan(v.code)});
   $('zn').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;zone=zone===b.dataset.z?'':b.dataset.z;$('zn').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.z===zone))};
   $('sv').onclick=()=>{const text=$('tx').value.trim(); if(!photos.length&&!text){$('adErr').textContent=t('needPhotoOrText');return}
     const sid=ctx.item?ctx.item.split('-')[0]:'';
@@ -687,6 +716,7 @@ $('back').onclick=()=>go('villas');
 $('syncBtn').onclick=()=>{flush();pull()};
 $('langBtn').onclick=()=>{lang=lang==='ru'?'en':'ru';LS.set('lang',lang);render()};
 $('toggleClosed').onclick=()=>{showClosed=!showClosed;render()};
+$('vPlan').onclick=()=>openPlan(villaCode);
 $('vPdf').onclick=()=>{const v=villa(); if(!v) return;
   const grp=d=>d.section?secName(d.section):t(d.stage==='Build'?'build':'accept');
   const rows=vDefects(v.code).filter(isOpen).sort((a,b)=>(a.stage!=='Build')-(b.stage!=='Build')||grp(a).localeCompare(grp(b))||bRank(a)-bRank(b)||a.created.localeCompare(b.created));
