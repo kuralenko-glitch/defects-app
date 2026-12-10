@@ -120,6 +120,7 @@ textarea.in{min-height:84px;resize:vertical}
 </style>
 <section id="vVilla" class="hide">
   <div class="seg" id="seg"><button data-mode="build" data-t="build">Стройка</button><button data-mode="accept" data-t="accept">Приёмка</button></div>
+  <div style="text-align:right;margin:-6px 0 4px"><button class="lnk" id="vPdf">📄 PDF</button></div>
   <div id="pBuild">
     <div class="dl" id="buildList"></div>
     <button class="lnk" id="toggleClosed"></button>
@@ -234,7 +235,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const T={ru:{appName:'Дефекты объектов',login:'Вход',name:'Имя',pin:'PIN-код',enter:'Войти',badPin:'Неверное имя или PIN',
 demo:'Демо-режим: всё хранится только на этом устройстве. PIN для всех — 1111.',villas:'Объекты',summary:'Сводка',logout:'Выйти',search:'Поиск объекта',all:'Все',
 Build:'Стройка',Acceptance:'Приёмка','Handed over':'Сдана',build:'Стройка',accept:'Приёмка',Check:'Проверка','In progress':'В процессе',Done:'Выполнено',Cancelled:'Отменено',openN:'открытых',resp:'Ответственный',toWork:'В работу',fixedToCheck:'Исправлено → на проверку',returnWork:'Вернуть в работу',cancelD:'Отменить',fx:'исправлено',newD:'Новые, на проверке',awaitFix:'Исправлены, ждут приёмки',inWork:'В работе',byResp:'По ответственным',verifyNote:'Принять или отменить может только автор замечания',
-addDefect:'+ Дефект',newDefect:'Новый дефект',takePhoto:'📷 Сфотографировать',addPhoto:'+ Фото',desc:'Что не так',descPh:'Коротко: что и где',zone:'Где',save:'Сохранить',cancel:'Отмена',close:'Закрыть',
+addDefect:'+ Дефект',newDefect:'Новый дефект',takePhoto:'📷 Сфотографировать',addPhoto:'+ Фото',pdfMaking:'Готовлю PDF с фото… это может занять до минуты',pdfReady:'PDF готов',sendPdf:'📤 Отправить PDF',openPdf:'Открыть PDF',pdfFail:'Не удалось сделать PDF. Проверьте интернет и попробуйте ещё раз',pdfUnsent:'Часть изменений ещё не отправлена на сервер и в PDF не попала',needNet:'Нужен интернет',share:'📤 Поделиться',shareReady:'📤 Отправить',preparing:'Готовлю фото…',copied:'Текст скопирован',colPh:'Фото',pdfTitle:'Замечания',pdfItems:'шт.',desc:'Что не так',descPh:'Коротко: что и где',zone:'Где',save:'Сохранить',cancel:'Отмена',close:'Закрыть',
 needPhotoOrText:'Добавьте фото или описание',closeD:'Принять — выполнено',reopen:'Открыть снова',fixPhoto:'📷 Фото после исправления (необязательно)',
 comment:'Комментарий',moveTo:'Раздел приёмки',unsorted:'Без раздела',startAccept:'Начать приёмку',
 startAcceptHint:'Откроется чек-лист по разделам. Открытые дефекты стройки останутся в списке — их нужно закрыть до конца приёмки.',
@@ -249,7 +250,7 @@ zones:['Гостиная','Кухня','Мастер-спальня','Спаль
 en:{appName:'Site Defects',login:'Sign in',name:'Name',pin:'PIN',enter:'Sign in',badPin:'Wrong name or PIN',
 demo:'Demo mode: data stays on this device only. PIN for everyone is 1111.',villas:'Sites',summary:'Summary',logout:'Sign out',search:'Find site',all:'All',
 Build:'Construction',Acceptance:'Acceptance','Handed over':'Handed over',build:'Construction',accept:'Acceptance',Check:'Check','In progress':'In progress',Done:'Done',Cancelled:'Cancelled',openN:'open',resp:'Responsible',toWork:'Take into work',fixedToCheck:'Fixed → send for check',returnWork:'Back to work',cancelD:'Cancel',fx:'fixed',newD:'New, to check',awaitFix:'Fixed, awaiting acceptance',inWork:'In progress',byResp:'By responsible',verifyNote:'Only the author of the defect can accept or cancel',
-addDefect:'+ Defect',newDefect:'New defect',takePhoto:'📷 Take photo',addPhoto:'+ Photo',desc:'What is wrong',descPh:'Short: what and where',zone:'Where',save:'Save',cancel:'Cancel',close:'Close',
+addDefect:'+ Defect',newDefect:'New defect',takePhoto:'📷 Take photo',addPhoto:'+ Photo',pdfMaking:'Making PDF with photos… this can take up to a minute',pdfReady:'PDF is ready',sendPdf:'📤 Send PDF',openPdf:'Open PDF',pdfFail:'Could not make the PDF. Check the internet and try again',pdfUnsent:'Some changes are not sent to the server yet and are not in the PDF',needNet:'Internet is needed',share:'📤 Share',shareReady:'📤 Send',preparing:'Preparing photos…',copied:'Text copied',colPh:'Photo',pdfTitle:'Defects',pdfItems:'items',desc:'What is wrong',descPh:'Short: what and where',zone:'Where',save:'Save',cancel:'Cancel',close:'Close',
 needPhotoOrText:'Add a photo or a description',closeD:'Accept — done',reopen:'Reopen',fixPhoto:'📷 Photo after fix (optional)',
 comment:'Comment',moveTo:'Acceptance section',unsorted:'No section',startAccept:'Start acceptance',
 startAcceptHint:'Opens the checklist by section. Open construction defects stay listed and must be closed before acceptance ends.',
@@ -365,6 +366,7 @@ const villa=()=>cache&&cache.villas.find(v=>v.code===villaCode);
 const vDefects=c=>cache.defects.filter(d=>d.villa===c);
 const isOpen=d=>d.status==='Check'||d.status==='In progress';
 const stCls=d=>'s-'+String(d.status||'').split(' ')[0]+(d.status==='Check'&&d.fixedBy?' fx':'');
+const ctxOf=d=>d.item?itemName(d.item):(d.section?secName(d.section):t(d.stage==='Build'?'build':'accept'));
 const stLbl=d=>t(d.status)+(d.status==='Check'&&d.fixedBy?' · '+t('fx'):'');
 const canVerify=d=>me&&me.role!=='contractor'&&d.author===me.name; // проверяет только автор замечания
 const boardAdmin=()=>view==='board'&&me&&me.role==='admin'; // исключение: на планёрке админ закрывает за автора
@@ -501,12 +503,12 @@ function rSummary(){
 }
 
 /* ===== Планёрка: все замечания на большом экране, правки сразу уходят в таблицу ===== */
-const bf={villa:'',resp:'',st:'open',q:''};
+const bf={villa:'',resp:'',st:'open',q:''}; let bList=[];
 const BST={open:isOpen,new:d=>d.status==='Check'&&!d.fixedBy,work:d=>d.status==='In progress',fix:d=>d.status==='Check'&&!!d.fixedBy,old:d=>isOpen(d)&&age(d)>=14,closed:d=>d.status==='Done'||d.status==='Cancelled',all:()=>true};
 const bRank=d=>d.status==='Check'&&!d.fixedBy?0:d.status==='Check'?1:d.status==='In progress'?2:3;
 function rBoard(){
   const el=$('vBoard'); el.classList.remove('hide'); $('ttl').innerHTML=esc(t('board'))+`<small>${esc(me.name)} · ${esc(t('role_'+me.role))}</small>`;
-  if(!$('bTable')) el.innerHTML=`<div class="tiles" id="bTiles"></div><div class="bf"><select class="in" id="bVilla"></select><select class="in" id="bResp"></select><input class="in" id="bQ" type="search"><div class="chips" id="bSt"></div></div><div id="bTable"></div><p class="sample">${esc(t('boardHint'))}</p>`;
+  if(!$('bTable')) el.innerHTML=`<div class="tiles" id="bTiles"></div><div class="bf"><select class="in" id="bVilla"></select><select class="in" id="bResp"></select><input class="in" id="bQ" type="search"><button class="lnk" id="bPdf">📄 PDF</button><div class="chips" id="bSt"></div></div><div id="bTable"></div><p class="sample">${esc(t('boardHint'))}</p>`;
   const ds=cache.defects, cnt=k=>ds.filter(BST[k]).length;
   $('bTiles').innerHTML=[['new','newD','var(--bad)'],['work','inWork','#1a3fa0'],['fix','awaitFix','var(--warn)'],['old','older14','']].map(([k,l,c])=>`<button class="tile f ${bf.st===k?'on':''}" data-bst="${k}"><b style="color:${c||'inherit'}">${cnt(k)}</b><span>${esc(t(l))}</span></button>`).join('');
   const sel=(id,opts,val)=>{const e=$(id); if(document.activeElement!==e) e.innerHTML=opts.map(([v,l])=>`<option value="${esc(v)}" ${v===val?'selected':''}>${esc(l)}</option>`).join('')};
@@ -529,15 +531,61 @@ function bTable(){
       const rs=me.role!=='contractor'?`<select class="in" data-rs="${esc(d.id)}">${(opts.indexOf(r)<0?[r]:[]).concat(opts).map(n=>`<option value="${esc(n)}" ${n===r?'selected':''}>${esc(n)}</option>`).join('')}</select>`:esc(r);
       return `<tr class="click" data-def="${esc(d.id)}"><td class="ph"><span style="${p?`background-image:url('${esc(p)}')`:''}">${p?'':'⚑'}</span></td><td class="ds"><b>${esc(d.text||'—')}</b><small>${esc(ctx)}${d.zone?' · '+esc(d.zone):''} · ${esc(fmt(d.created))}</small></td><td>${esc(d.author)}</td><td>${rs}</td><td><span class="st ${stCls(d)}">${esc(stLbl(d))}</span></td><td class="ag ${isOpen(d)&&a>=14?'old':''}">${a}</td></tr>`}).join('');
   });
+  bList=list;
   $('bTable').innerHTML=list.length?h+'</tbody></table>':`<div class="empty">${esc(t('noDefects'))}</div>`;
 }
 $('vBoard').addEventListener('change',e=>{const x=e.target;
   if(x.dataset.rs){doOp({t:'upd',id:x.dataset.rs,patch:{resp:x.value}});toast(t('saved'));return}
   if(x.id==='bVilla'){bf.villa=x.value;bTable()} if(x.id==='bResp'){bf.resp=x.value;bTable()}});
 $('vBoard').addEventListener('input',e=>{if(e.target.id==='bQ'){bf.q=e.target.value.trim();bTable()}});
-$('vBoard').addEventListener('click',e=>{const b=e.target.closest('[data-bst]'); if(b){bf.st=bf.st===b.dataset.bst&&b.classList.contains('f')?'open':b.dataset.bst; rBoard()}});
+$('vBoard').addEventListener('click',e=>{if(e.target.id==='bPdf'){
+    const stl={open:'fOpen',new:'Check',work:'In progress',fix:'fx',old:'older14',closed:'fClosed',all:'all'}[bf.st];
+    const rows=bList.slice().sort((a,b)=>a.villa.localeCompare(b.villa)||bRank(a)-bRank(b)||a.created.localeCompare(b.created));
+    return exportPdf(rows,d=>{const v=cache.villas.find(x=>x.code===d.villa);return d.villa+(v&&v.lead?' · '+v.lead:'')},
+      t('pdfTitle')+(bf.villa?' · '+bf.villa:''),[t(stl),bf.resp,bf.q?'«'+bf.q+'»':''].filter(Boolean).join(' · '),'Defects'+(bf.villa?' '+bf.villa:'')+(bf.resp?' '+bf.resp:''))}
+  const b=e.target.closest('[data-bst]'); if(b){bf.st=bf.st===b.dataset.bst&&b.classList.contains('f')?'open':b.dataset.bst; rBoard()}});
 // на планёрке обновляемся чаще, но не трогаем экран, пока что-то открыто или выбирается
 setInterval(()=>{ if(view==='board'&&me&&!DEMO&&!queue.length&&$('ov').classList.contains('hide')&&!/SELECT|INPUT/.test((document.activeElement||{}).tagName||'')) pull() },20000);
+
+/* ===== Экспорт в PDF и «Поделиться» ===== */
+const b64File=(b64,name,type)=>{const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new File([u],name,{type})};
+const canFiles=f=>!!(navigator.canShare&&navigator.canShare({files:f}));
+// список → PDF на сервере (с фото), затем отдельной кнопкой «Отправить»: телефон разрешает «Поделиться» только сразу после нажатия
+async function exportPdf(list,groupOf,title,sub,file){
+  if(DEMO||!navigator.onLine) return toast(t('needNet'));
+  if(!list.length) return toast(t('noDefects'));
+  const day=new Date().toLocaleDateString(lang==='ru'?'ru-RU':'en-GB');
+  sub=[sub,day,me.name,list.length+' '+t('pdfItems')].filter(Boolean).join(' · ');
+  sheet(`<h3>📄 ${esc(title)}</h3><p class="ctx">${esc(sub)}</p><p id="pdfSt">${esc(t('pdfMaking'))}</p><div id="pdfAct"></div><button class="btn ghost" style="margin-top:10px" data-act="x">${esc(t('close'))}</button>`);
+  $('sh').onclick=e=>{if(e.target.closest('[data-act="x"]'))closeSheet()};
+  try{
+    await flush();
+    const rows=list.map(d=>({group:groupOf(d),text:d.text||'—',ctx:[ctxOf(d),d.zone].filter(Boolean).join(' · '),by:d.author+' · '+fmt(d.created),
+      resp:d.resp||'TBD',status:stLbl(d),age:age(d),comment:d.comment||'',photo:phList(d.photo).filter(x=>x.indexOf('data:')!==0).join(' ')}));
+    const j=await call('pdf',{auth:auth(),title,sub,file,rows,labels:{photo:t('colPh'),defect:t('colDef'),resp:t('resp'),status:t('colSt'),days:t('colAge')}});
+    if(!$('pdfSt')) return;
+    const f=b64File(j.data.b64,j.data.name,'application/pdf'), ok=canFiles([f]);
+    $('pdfSt').innerHTML=`<b>${esc(t('pdfReady'))}</b>${queue.length?`<br><span class="note">${esc(t('pdfUnsent'))}</span>`:''}`;
+    $('pdfAct').innerHTML=(ok?`<button class="btn acc" id="pdfSend">${esc(t('sendPdf'))}</button>`:'')+
+      `<a class="btn ghost" style="display:grid;place-items:center;margin-top:8px;text-decoration:none" href="${esc(j.data.url)}" target="_blank" rel="noopener">${esc(t('openPdf'))}</a>`;
+    if(ok) $('pdfSend').onclick=()=>navigator.share({files:[f],title}).catch(()=>{});
+  }catch(e){ if($('pdfSt')) $('pdfSt').textContent=t('pdfFail') }
+}
+const defText=d=>[`${d.villa} · ${ctxOf(d)}${d.zone?' · '+d.zone:''}`,d.text||'—',`${t('resp')}: ${d.resp||'TBD'}`,`${t('colSt')}: ${stLbl(d)}`,
+  `${t('by')}: ${d.author} · ${fmt(d.created)}`,d.comment?`${t('comment')}: ${d.comment}`:''].filter(Boolean).join('\n');
+// одно замечание: первое нажатие готовит фото, второе отправляет (фото + текст) в WhatsApp, LINE, почту
+async function shareDef(d,btn){
+  const text=defText(d);
+  if(!navigator.share){ try{await navigator.clipboard.writeText(text);toast(t('copied'))}catch(e){} return }
+  if(btn._files) return navigator.share(btn._files.length?{files:btn._files,text}:{text}).catch(()=>{});
+  const l=phList(d.photo); if(!l.length){btn._files=[];return navigator.share({text}).catch(()=>{})}
+  btn.disabled=true; btn.textContent=t('preparing');
+  let files=l.filter(x=>x.indexOf('data:')===0).map((x,i)=>b64File(x.split(',')[1],`${d.villa}_${i+1}.jpg`,'image/jpeg'));
+  const rem=l.filter(x=>x.indexOf('data:')!==0);
+  try{ if(rem.length&&!DEMO){const j=await call('photos',{auth:auth(),ids:rem}); files=files.concat(j.data.map((p,i)=>b64File(p.b64,`${d.villa}_${files.length+i+1}.jpg`,p.type)))} }catch(e){}
+  btn._files=files.length&&canFiles(files)?files:[];
+  btn.disabled=false; btn.textContent=t('shareReady')+(btn._files.length?' · 📷 '+btn._files.length:''); btn.classList.remove('ghost'); btn.classList.add('acc');
+}
 
 /* ===== Листы (модальные окна) ===== */
 function sheet(html){$('sh').onclick=null;$('sh').innerHTML=html;$('ov').classList.remove('hide')}
@@ -586,6 +634,7 @@ function defSheet(id){
   <p class="meta">${esc(t('by'))}: ${esc(d.author)} · ${esc(fmt(d.created))}${d.fixedBy?`<br>${esc(t('fixedBy'))}: ${esc(d.fixedBy)} · ${esc(fmt(d.fixedAt))}`:''}${d.closedBy?`<br>${esc(t('closedBy'))}: ${esc(d.closedBy)} · ${esc(fmt(d.closedAt))}`:''}${d.comment?`<br>${esc(t('comment'))}: ${esc(d.comment)}`:''}</p>
   ${gallery(d.fixPhoto)}
   ${respSel}${acts?`<label class="field"><span>${esc(t('comment'))}</span><input class="in" id="cm"></label>${acts}`:''}${move}
+  <button class="btn ghost" style="margin-top:10px" data-act="share">${esc(t('share'))}</button>
   <button class="btn ghost" style="margin-top:10px" data-act="cancel">${esc(t('close'))}</button>`);
   if($('fph')) bindPick('fph',x=>fixPhoto=x);
   if($('rsp')) $('rsp').onchange=()=>{doOp({t:'upd',id,patch:{resp:$('rsp').value}});toast(t('saved'))};
@@ -596,6 +645,7 @@ function defSheet(id){
     if(a.dataset.act==='closeD'){U(Object.assign({status:'Done',closedBy:who,closedAt:now()},c));closeSheet()}
     if(a.dataset.act==='cancelD'){U(Object.assign({status:'Cancelled',closedBy:who,closedAt:now()},c));closeSheet()}
     if(a.dataset.act==='cancel') closeSheet();
+    if(a.dataset.act==='share') shareDef(d,a);
   };
 }
 
@@ -628,6 +678,10 @@ $('back').onclick=()=>go('villas');
 $('syncBtn').onclick=()=>{flush();pull()};
 $('langBtn').onclick=()=>{lang=lang==='ru'?'en':'ru';LS.set('lang',lang);render()};
 $('toggleClosed').onclick=()=>{showClosed=!showClosed;render()};
+$('vPdf').onclick=()=>{const v=villa(); if(!v) return;
+  const grp=d=>d.section?secName(d.section):t(d.stage==='Build'?'build':'accept');
+  const rows=vDefects(v.code).filter(isOpen).sort((a,b)=>(a.stage!=='Build')-(b.stage!=='Build')||grp(a).localeCompare(grp(b))||bRank(a)-bRank(b)||a.created.localeCompare(b.created));
+  exportPdf(rows,grp,t('pdfTitle')+' · '+v.code,[t(v.stage),v.lead?'👤 '+v.lead:'',t('fOpen')].filter(Boolean).join(' · '),'Defects '+v.code)};
 $('q').oninput=()=>rVillas();
 $('lgPin').onkeydown=e=>{if(e.key==='Enter')$('lgGo').click()};
 
