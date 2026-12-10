@@ -89,6 +89,7 @@ textarea.in{min-height:84px;resize:vertical}
 .b-Acceptance{background:#ffe2d4;color:#9a2f00}
 .b-Handed{background:#d6f2e1;color:#0d6a35}
 .cnt{margin-top:auto;font-size:13px;color:var(--mute)}
+.ld{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cnt b{color:var(--bad);font-size:18px}
 .sample{font-size:12px;color:var(--mute);margin:12px 0 0}
 </style>
@@ -403,7 +404,7 @@ function rVillas(){
   const q=$('q').value.trim().toUpperCase();
   const list=cache.villas.filter(v=>(stageFilter==='all'||v.stage===stageFilter)&&(!q||v.code.toUpperCase().includes(q)));
   $('vgrid').innerHTML=list.map(v=>{const ds=vDefects(v.code);const o=ds.filter(isOpen).length,f=ds.filter(d=>d.status==='Check'&&d.fixedBy).length;
-    return `<button class="vc" data-villa="${esc(v.code)}"><span class="plate${v.code.length>5?' long':''}">${esc(v.code)}</span><span class="badge b-${esc(v.stage.split(' ')[0])}">${esc(t(v.stage))}</span>
+    return `<button class="vc" data-villa="${esc(v.code)}"><span class="plate${v.code.length>5?' long':''}">${esc(v.code)}</span><span class="badge b-${esc(v.stage.split(' ')[0])}">${esc(t(v.stage))}</span>${v.lead?`<span class="ld">👤 ${esc(v.lead)}</span>`:''}
     <span class="cnt">${o?`<b>${o}</b> ${esc(t('openN'))}`:esc(t('noDefects'))}${f?` · ${f} ${esc(t('fx'))}`:''}</span></button>`}).join('')||`<div class="empty">—</div>`;
   $('sampleNote').classList.toggle('hide',!DEMO);
   const ml=myLead(), pc=$('pushCard');
@@ -420,7 +421,7 @@ function dCard(d){
 
 function rVilla(){
   const v=villa(); if(!v) return go('villas');
-  $('vVilla').classList.remove('hide'); $('ttl').innerHTML=`${esc(v.code)}<small>${esc(t(v.stage))}</small>`;
+  $('vVilla').classList.remove('hide'); $('ttl').innerHTML=`${esc(v.code)}<small>${esc(t(v.stage))}${v.lead?' · 👤 '+esc(v.lead):''}</small>`;
   document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
   $('pBuild').classList.toggle('hide',mode!=='build'); $('pAccept').classList.toggle('hide',mode!=='accept');
   const fab=$('fab');
