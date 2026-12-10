@@ -204,6 +204,14 @@ body.board main{max-width:1600px}
 .pick.has{border-style:solid;min-height:220px;color:transparent}
 .pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .big{width:100%;border-radius:12px;display:block;margin-bottom:12px;background:var(--bg)}
+.phs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.phs .pt{position:relative;aspect-ratio:1;border-radius:10px;background:var(--bg) center/cover no-repeat}
+.phs .pt b{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;display:grid;place-items:center;font-size:18px;cursor:pointer}
+.phs .pick{min-height:0;aspect-ratio:1;margin:0;font-size:14px;text-align:center;padding:4px}
+.phs .pick.one{grid-column:1/-1;aspect-ratio:auto;min-height:150px;font-size:inherit}
+.gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-bottom:12px}
+.gal a{flex:0 0 85%;scroll-snap-align:start}
+.gal img{width:100%;border-radius:12px;display:block;background:var(--bg)}
 .meta{font-size:13px;color:var(--mute);margin:0 0 12px;line-height:1.6}
 .toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;max-width:90vw}
 </style>
@@ -226,7 +234,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const T={ru:{appName:'Дефекты объектов',login:'Вход',name:'Имя',pin:'PIN-код',enter:'Войти',badPin:'Неверное имя или PIN',
 demo:'Демо-режим: всё хранится только на этом устройстве. PIN для всех — 1111.',villas:'Объекты',summary:'Сводка',logout:'Выйти',search:'Поиск объекта',all:'Все',
 Build:'Стройка',Acceptance:'Приёмка','Handed over':'Сдана',build:'Стройка',accept:'Приёмка',Check:'Проверка','In progress':'В процессе',Done:'Выполнено',Cancelled:'Отменено',openN:'открытых',resp:'Ответственный',toWork:'В работу',fixedToCheck:'Исправлено → на проверку',returnWork:'Вернуть в работу',cancelD:'Отменить',fx:'исправлено',newD:'Новые, на проверке',awaitFix:'Исправлены, ждут приёмки',inWork:'В работе',byResp:'По ответственным',verifyNote:'Принять или отменить может только автор замечания',
-addDefect:'+ Дефект',newDefect:'Новый дефект',takePhoto:'📷 Сфотографировать',desc:'Что не так',descPh:'Коротко: что и где',zone:'Где',save:'Сохранить',cancel:'Отмена',close:'Закрыть',
+addDefect:'+ Дефект',newDefect:'Новый дефект',takePhoto:'📷 Сфотографировать',addPhoto:'+ Фото',desc:'Что не так',descPh:'Коротко: что и где',zone:'Где',save:'Сохранить',cancel:'Отмена',close:'Закрыть',
 needPhotoOrText:'Добавьте фото или описание',closeD:'Принять — выполнено',reopen:'Открыть снова',fixPhoto:'📷 Фото после исправления (необязательно)',
 comment:'Комментарий',moveTo:'Раздел приёмки',unsorted:'Без раздела',startAccept:'Начать приёмку',
 startAcceptHint:'Откроется чек-лист по разделам. Открытые дефекты стройки останутся в списке — их нужно закрыть до конца приёмки.',
@@ -241,7 +249,7 @@ zones:['Гостиная','Кухня','Мастер-спальня','Спаль
 en:{appName:'Site Defects',login:'Sign in',name:'Name',pin:'PIN',enter:'Sign in',badPin:'Wrong name or PIN',
 demo:'Demo mode: data stays on this device only. PIN for everyone is 1111.',villas:'Sites',summary:'Summary',logout:'Sign out',search:'Find site',all:'All',
 Build:'Construction',Acceptance:'Acceptance','Handed over':'Handed over',build:'Construction',accept:'Acceptance',Check:'Check','In progress':'In progress',Done:'Done',Cancelled:'Cancelled',openN:'open',resp:'Responsible',toWork:'Take into work',fixedToCheck:'Fixed → send for check',returnWork:'Back to work',cancelD:'Cancel',fx:'fixed',newD:'New, to check',awaitFix:'Fixed, awaiting acceptance',inWork:'In progress',byResp:'By responsible',verifyNote:'Only the author of the defect can accept or cancel',
-addDefect:'+ Defect',newDefect:'New defect',takePhoto:'📷 Take photo',desc:'What is wrong',descPh:'Short: what and where',zone:'Where',save:'Save',cancel:'Cancel',close:'Close',
+addDefect:'+ Defect',newDefect:'New defect',takePhoto:'📷 Take photo',addPhoto:'+ Photo',desc:'What is wrong',descPh:'Short: what and where',zone:'Where',save:'Save',cancel:'Cancel',close:'Close',
 needPhotoOrText:'Add a photo or a description',closeD:'Accept — done',reopen:'Reopen',fixPhoto:'📷 Photo after fix (optional)',
 comment:'Comment',moveTo:'Acceptance section',unsorted:'No section',startAccept:'Start acceptance',
 startAcceptHint:'Opens the checklist by section. Open construction defects stay listed and must be closed before acceptance ends.',
@@ -304,7 +312,7 @@ async function flush(){
   if(DEMO||flushing) return; netBar();
   if(!queue.length) return;
   flushing=true;
-  try{ const batch=queue.slice(0,5); const j=await call('ops',{auth:auth(),ops:batch});
+  try{ let n=0,sz=0; while(n<queue.length&&n<5){sz+=JSON.stringify(queue[n]).length; if(n&&sz>1500000)break; n++} const batch=queue.slice(0,n); const j=await call('ops',{auth:auth(),ops:batch});
     queue=queue.slice(batch.length); mergeServer(j.data); save(); render();
     if(queue.length){flushing=false; return flush()} }
   catch(e){ /* остаётся в очереди; ошибку сервера показываем, обрыв сети — нет */ if(navigator.onLine&&!/fetch|network|load failed/i.test(e.message)) toast('⚠ '+t('syncErr')+': '+e.message) }
@@ -362,7 +370,14 @@ const canVerify=d=>me&&me.role!=='contractor'&&d.author===me.name; // прове
 const boardAdmin=()=>view==='board'&&me&&me.role==='admin'; // исключение: на планёрке админ закрывает за автора
 const respOpts=sel=>['TBD'].concat(resp.length?resp:users.map(u=>u.name)).map(n=>`<option value="${esc(n)}" ${n===(sel||'TBD')?'selected':''}>${esc(n)}</option>`).join('');
 const age=d=>Math.floor((Date.now()-new Date(d.created).getTime())/864e5);
-const photoUrl=p=>!p?'':(p.indexOf('data:')===0?p:'https://drive.google.com/thumbnail?id='+encodeURIComponent(p)+'&sz=w1000');
+const phList=p=>String(p||'').split(' ').filter(Boolean); // несколько фото через пробел
+const phUrl=p=>p.indexOf('data:')===0?p:'https://drive.google.com/thumbnail?id='+encodeURIComponent(p)+'&sz=w1000';
+const photoUrl=p=>{const x=phList(p)[0];return x?phUrl(x):''};
+const MAXPH=5;
+// Фото в карточке: одно — крупно, несколько — лентой с прокруткой; нажатие открывает оригинал на Google Диске
+function gallery(p){const l=phList(p);if(!l.length)return '';
+  const one=x=>{const u=esc(phUrl(x));return x.indexOf('data:')===0?`<img class="big" src="${u}" alt="">`:`<a href="https://drive.google.com/file/d/${esc(x)}/view" target="_blank" rel="noopener"><img class="big" src="${u}" alt=""></a>`};
+  return l.length===1?one(l[0]):`<div class="gal">${l.map(one).join('')}</div>`}
 const fmt=s=>{if(!s)return '';const d=new Date(s);return d.toLocaleDateString(lang==='ru'?'ru-RU':'en-GB',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString(lang==='ru'?'ru-RU':'en-GB',{hour:'2-digit',minute:'2-digit'})};
 
 function render(){
@@ -415,7 +430,7 @@ function rVillas(){
 function dCard(d){
   const p=photoUrl(d.photo);
   return `<button class="dc" data-def="${esc(d.id)}"><span class="th" style="${p?`background-image:url('${esc(p)}')`:''}">${p?'':'⚑'}</span>
-  <span class="tx"><span class="d1">${esc(d.text||'—')}</span><span class="d2">${esc(d.zone||'')}${d.zone?' · ':''}${esc(d.author)} · ${esc(fmt(d.created))}</span>
+  <span class="tx"><span class="d1">${esc(d.text||'—')}</span><span class="d2">${esc(d.zone||'')}${d.zone?' · ':''}${esc(d.author)} · ${esc(fmt(d.created))}${phList(d.photo).length>1?' · 📷 '+phList(d.photo).length:''}</span>
   <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="st ${stCls(d)}">${esc(stLbl(d))}${isOpen(d)&&age(d)>=14?` · ${age(d)} ${esc(t('days'))}`:''}</span><span class="resp ${!d.resp||d.resp==='TBD'?'tbd':''}">→ ${esc(d.resp||'TBD')}</span></span></span></button>`;
 }
 
@@ -533,25 +548,28 @@ function bindPick(id,cb){const inp=$(id);inp.onchange=async()=>{const f=inp.file
 
 function addSheet(ctx){
   if(!can('add')) return toast(t('noRight'));
-  const v=villa(); let photo='', zone='';
+  const v=villa(); let photos=[], zone='';
   const c=ctx.item?`${t('itemCtx')}: ${itemName(ctx.item)}`:(mode==='accept'&&v.stage!=='Build'?t('accept'):t('build'));
   sheet(`<h3>${esc(t('newDefect'))} · ${esc(v.code)}</h3><p class="ctx">${esc(c)}</p>
-  <label class="pick"><span>${esc(t('takePhoto'))}</span><input type="file" accept="image/*" capture="environment" id="ph"></label>
+  <div class="phs" id="phs"></div>
   <label class="field"><span>${esc(t('desc'))}</span><textarea class="in" id="tx" placeholder="${esc(t('descPh'))}"></textarea></label>
   <div class="field"><span class="mute" style="font-size:13px">${esc(t('zone'))}</span><div class="chips" id="zn" style="flex-wrap:wrap">${t('zones').map(z=>`<button class="chip" data-z="${esc(z)}">${esc(z)}</button>`).join('')}</div></div>
   <label class="field"><span>${esc(t('resp'))}</span><select class="in" id="rs">${respOpts('TBD')}</select></label>
   <div class="row"><button class="btn ghost" data-act="cancel">${esc(t('cancel'))}</button><button class="btn acc" id="sv">${esc(t('save'))}</button></div><p class="err" id="adErr"></p>`);
-  bindPick('ph',d=>photo=d);
+  const drawPh=()=>{$('phs').innerHTML=photos.map((d,i)=>`<span class="pt" style="background-image:url('${d}')"><b data-rm="${i}">×</b></span>`).join('')+
+      (photos.length<MAXPH?`<label class="pick${photos.length?'':' one'}"><span>${esc(t(photos.length?'addPhoto':'takePhoto'))}</span><input type="file" accept="image/*" capture="environment" id="ph"></label>`:'');
+    if($('ph')) $('ph').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{photos.push(await shrink(f));drawPh()}catch(x){toast('Фото не читается')}}};
+  drawPh();
+  $('phs').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;e.preventDefault();photos.splice(+b.dataset.rm,1);drawPh()};
   $('zn').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;zone=zone===b.dataset.z?'':b.dataset.z;$('zn').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.z===zone))};
-  $('sv').onclick=()=>{const text=$('tx').value.trim(); if(!photo&&!text){$('adErr').textContent=t('needPhotoOrText');return}
+  $('sv').onclick=()=>{const text=$('tx').value.trim(); if(!photos.length&&!text){$('adErr').textContent=t('needPhotoOrText');return}
     const sid=ctx.item?ctx.item.split('-')[0]:'';
-    doOp({t:'add',d:{id:uid(),villa:v.code,created:now(),author:me.name,stage:v.stage==='Build'||mode==='build'?'Build':'Acceptance',section:sid,item:ctx.item||'',zone,text,status:'Check',resp:$('rs').value||'TBD',photo}});
+    doOp({t:'add',d:{id:uid(),villa:v.code,created:now(),author:me.name,stage:v.stage==='Build'||mode==='build'?'Build':'Acceptance',section:sid,item:ctx.item||'',zone,text,status:'Check',resp:$('rs').value||'TBD',photo:photos.join(' ')}});
     closeSheet(); toast(t('saved'))};
 }
 
 function defSheet(id){
   const d=cache.defects.find(x=>x.id===id); if(!d) return; let fixPhoto='';
-  const p=photoUrl(d.photo), fp=photoUrl(d.fixPhoto);
   const ctx=d.item?itemName(d.item):(d.section?secName(d.section):t(d.stage==='Build'?'build':'accept'));
   let acts='';
   const ver=canVerify(d)||boardAdmin(), fixed=d.status==='Check'&&d.fixedBy;
@@ -564,9 +582,9 @@ function defSheet(id){
   const v=cache.villas.find(x=>x.code===d.villa);
   const move=(!d.item&&v&&v.stage!=='Build'&&can('stage'))?`<label class="field" style="margin-top:14px"><span>${esc(t('moveTo'))}</span><select class="in" id="mv"><option value="">${esc(t('unsorted'))}</option>${CL.sections.map(s=>`<option value="${s[0]}" ${d.section===s[0]?'selected':''}>${esc(secName(s[0]))}</option>`).join('')}</select></label>`:'';
   sheet(`<h3>${esc(d.villa)} · <span class="st ${stCls(d)}">${esc(stLbl(d))}</span></h3><p class="ctx">${esc(ctx)}${d.zone?' · '+esc(d.zone):''}</p>
-  ${p?`<img class="big" src="${esc(p)}" alt="">`:''}<p style="margin:0 0 10px;font-size:17px">${esc(d.text||'—')}</p>
+  ${gallery(d.photo)}<p style="margin:0 0 10px;font-size:17px">${esc(d.text||'—')}</p>
   <p class="meta">${esc(t('by'))}: ${esc(d.author)} · ${esc(fmt(d.created))}${d.fixedBy?`<br>${esc(t('fixedBy'))}: ${esc(d.fixedBy)} · ${esc(fmt(d.fixedAt))}`:''}${d.closedBy?`<br>${esc(t('closedBy'))}: ${esc(d.closedBy)} · ${esc(fmt(d.closedAt))}`:''}${d.comment?`<br>${esc(t('comment'))}: ${esc(d.comment)}`:''}</p>
-  ${fp?`<img class="big" src="${esc(fp)}" alt="">`:''}
+  ${gallery(d.fixPhoto)}
   ${respSel}${acts?`<label class="field"><span>${esc(t('comment'))}</span><input class="in" id="cm"></label>${acts}`:''}${move}
   <button class="btn ghost" style="margin-top:10px" data-act="cancel">${esc(t('close'))}</button>`);
   if($('fph')) bindPick('fph',x=>fixPhoto=x);
