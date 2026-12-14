@@ -249,7 +249,7 @@ demo:'Демо-режим: всё хранится только на этом у
 Build:'Стройка',Acceptance:'Приёмка','Handed over':'Сдана',build:'Стройка',accept:'Приёмка',Check:'Проверка','In progress':'В процессе',Done:'Выполнено',Cancelled:'Отменено',openN:'открытых',resp:'Ответственный',toWork:'В работу',fixedToCheck:'Исправлено → на проверку',returnWork:'Вернуть в работу',cancelD:'Отменить',fx:'исправлено',newD:'Новые, на проверке',awaitFix:'Исправлены, ждут приёмки',inWork:'В работе',byResp:'По ответственным',verifyNote:'Принять или отменить может только автор замечания',
 addDefect:'+ Дефект',newDefect:'Новый дефект',takePhoto:'📷 Сфотографировать',addPhoto:'+ Фото',pdfMaking:'Готовлю PDF с фото… это может занять до минуты',pdfReady:'PDF готов',sendPdf:'📤 Отправить PDF',openPdf:'Открыть PDF',pdfFail:'Не удалось сделать PDF. Проверьте интернет и попробуйте ещё раз',pdfUnsent:'Часть изменений ещё не отправлена на сервер и в PDF не попала',needNet:'Нужен интернет',share:'📤 Поделиться',shareReady:'📤 Отправить',preparing:'Готовлю фото…',copied:'Текст скопирован',colPh:'Фото',pdfTitle:'Замечания',pdfItems:'шт.',plan:'🗺 План',planType:'Тип',floor:'этаж',zMore:'Снаружи и прочее',contractor:'Подрядчик',allCon:'Все подрядчики',noCon:'Без подрядчика',desc:'Что не так',descPh:'Коротко: что и где',zone:'Где',save:'Сохранить',cancel:'Отмена',close:'Закрыть',
 needPhotoOrText:'Добавьте фото или описание',closeD:'Принять — выполнено',reopen:'Открыть снова',fixPhoto:'📷 Фото после исправления (необязательно)',
-comment:'Комментарий',moveTo:'Раздел приёмки',unsorted:'Без раздела',startAccept:'Начать приёмку',
+comment:'Комментарий',moveTo:'Раздел приёмки',unsorted:'Без раздела',startAccept:'Начать приёмку',startAsk:'Начать приёмку {v}?',startAskNote:'Вилла перейдёт из стройки в приёмку. Если ошиблись, её можно вернуть.',toBuild:'↩ Вернуть в стройку',toBuildAsk:'Вернуть {v} в стройку?',toBuildNote:'Замечания и отметки чек-листа сохранятся. Когда приёмку начнут снова, отметки будут на месте.',
 startAcceptHint:'Откроется чек-лист по разделам. Открытые дефекты стройки останутся в списке — их нужно закрыть до конца приёмки.',
 tails:'Хвосты со стройки',tailsHint:'Открытые дефекты со стройки. Закройте их или разнесите по разделам.',checked:'проверено',finish:'Завершить приёмку',
 cantFinish:'Пока нельзя завершить:',notChecked:'не проверено пунктов',openLeft:'не закрыто дефектов',finished:'Объект сдан',ok:'Ок',defect:'Дефект',na:'Н/П',
@@ -264,7 +264,7 @@ demo:'Demo mode: data stays on this device only. PIN for everyone is 1111.',vill
 Build:'Construction',Acceptance:'Acceptance','Handed over':'Handed over',build:'Construction',accept:'Acceptance',Check:'Check','In progress':'In progress',Done:'Done',Cancelled:'Cancelled',openN:'open',resp:'Responsible',toWork:'Take into work',fixedToCheck:'Fixed → send for check',returnWork:'Back to work',cancelD:'Cancel',fx:'fixed',newD:'New, to check',awaitFix:'Fixed, awaiting acceptance',inWork:'In progress',byResp:'By responsible',verifyNote:'Only the author of the defect can accept or cancel',
 addDefect:'+ Defect',newDefect:'New defect',takePhoto:'📷 Take photo',addPhoto:'+ Photo',pdfMaking:'Making PDF with photos… this can take up to a minute',pdfReady:'PDF is ready',sendPdf:'📤 Send PDF',openPdf:'Open PDF',pdfFail:'Could not make the PDF. Check the internet and try again',pdfUnsent:'Some changes are not sent to the server yet and are not in the PDF',needNet:'Internet is needed',share:'📤 Share',shareReady:'📤 Send',preparing:'Preparing photos…',copied:'Text copied',colPh:'Photo',pdfTitle:'Defects',pdfItems:'items',plan:'🗺 Plan',planType:'Type',floor:'floor',zMore:'Outside and other',contractor:'Contractor',allCon:'All contractors',noCon:'No contractor',desc:'What is wrong',descPh:'Short: what and where',zone:'Where',save:'Save',cancel:'Cancel',close:'Close',
 needPhotoOrText:'Add a photo or a description',closeD:'Accept — done',reopen:'Reopen',fixPhoto:'📷 Photo after fix (optional)',
-comment:'Comment',moveTo:'Acceptance section',unsorted:'No section',startAccept:'Start acceptance',
+comment:'Comment',moveTo:'Acceptance section',unsorted:'No section',startAccept:'Start acceptance',startAsk:'Start acceptance of {v}?',startAskNote:'The villa moves from construction to acceptance. If it is a mistake, you can return it.',toBuild:'↩ Return to construction',toBuildAsk:'Return {v} to construction?',toBuildNote:'Defects and checklist marks are kept. They will be there when acceptance starts again.',
 startAcceptHint:'Opens the checklist by section. Open construction defects stay listed and must be closed before acceptance ends.',
 tails:'Leftovers from construction',tailsHint:'Open construction defects. Close them or assign them to sections.',checked:'checked',finish:'Finish acceptance',
 cantFinish:'Cannot finish yet:',notChecked:'items not checked',openLeft:'defects not closed',finished:'Site handed over',ok:'OK',defect:'Defect',na:'N/A',
@@ -375,7 +375,7 @@ const can=a=>{const r=me&&me.role; if(r==='contractor') return a==='add'||a==='f
 
 /* ===== Навигация ===== */
 let view=me?(location.hash==='#board'?'board':'villas'):'login', villaCode=null, mode='build', showClosed=false, stageFilter='all';
-function go(v,code){view=v; if(code) villaCode=code; history.replaceState(null,'',location.pathname+location.search+(v==='board'?'#board':'')); if(v==='villa'){const vv=villa(); mode=vv&&vv.stage!=='Build'?'accept':'build'} scrollTo(0,0); render()}
+function go(v,code){view=v; if(code) villaCode=code; history.replaceState(null,'',location.pathname+location.search+(v==='board'?'#board':'')); if(v==='villa') mode='build'; /* основная вкладка — стройка */ scrollTo(0,0); render()}
 const villa=()=>cache&&cache.villas.find(v=>v.code===villaCode);
 const vDefects=c=>cache.defects.filter(d=>d.villa===c);
 const isOpen=d=>d.status==='Check'||d.status==='In progress';
@@ -458,7 +458,7 @@ function rVilla(){
   $('pBuild').classList.toggle('hide',mode!=='build'); $('pAccept').classList.toggle('hide',mode!=='accept');
   const fab=$('fab');
   if(mode==='build'){
-    const ds=vDefects(v.code).filter(d=>!d.item).sort((a,b)=>(!isOpen(a))-(!isOpen(b))||b.created.localeCompare(a.created));
+    const ds=vDefects(v.code).filter(d=>!d.item||v.stage==='Build').sort((a,b)=>(!isOpen(a))-(!isOpen(b))||b.created.localeCompare(a.created));
     const shown=showClosed?ds:ds.filter(isOpen);
     $('buildList').innerHTML=shown.map(dCard).join('')||`<div class="empty">${esc(t('noDefects'))}</div>`;
     const nc=ds.length-ds.filter(isOpen).length;
@@ -477,7 +477,7 @@ function rAccept(v){
   const done=ITEMS.filter(i=>acc[i.id]&&acc[i.id].st).length;
   const tails=ds.filter(d=>!d.item&&!d.section&&isOpen(d));
   const openAll=ds.filter(isOpen).length;
-  let h=`<div class="card" style="margin-bottom:12px"><b>${done} / ${ITEMS.length}</b> <span class="mute">${esc(t('checked'))}</span>${openAll?` · <b style="color:var(--bad)">${openAll}</b> <span class="mute">${esc(t('openLeft'))}</span>`:''}<div class="prog"><i style="width:${Math.round(done/ITEMS.length*100)}%"></i></div></div>`;
+  let h=`<div class="card" style="margin-bottom:12px"><b>${done} / ${ITEMS.length}</b> <span class="mute">${esc(t('checked'))}</span>${openAll?` · <b style="color:var(--bad)">${openAll}</b> <span class="mute">${esc(t('openLeft'))}</span>`:''}<div class="prog"><i style="width:${Math.round(done/ITEMS.length*100)}%"></i></div>${v.stage==='Acceptance'&&can('stage')?`<button class="lnk" style="padding:8px 0 0" data-act="toBuild">${esc(t('toBuild'))}</button>`:''}</div>`;
   if(tails.length) h+=`<div class="tails"><h3>${esc(t('tails'))} · ${tails.length}</h3><p class="note" style="margin:0 0 10px">${esc(t('tailsHint'))}</p><div class="dl">${tails.map(dCard).join('')}</div></div>`;
   h+=CL.sections.map(([sid])=>{
     const its=ITEMS.filter(i=>i.s===sid); const sd=its.filter(i=>acc[i.id]&&acc[i.id].st).length;
@@ -637,6 +637,9 @@ function sheet(html){$('sh').onclick=null;$('sh').innerHTML=html;$('ov').classLi
 function closeSheet(){$('ov').classList.add('hide');$('sh').innerHTML=''}
 $('ov').onclick=e=>{if(e.target.id==='ov')closeSheet()};
 function shrink(file,max=1280,q=.72){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',q))};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};img.src=u})}
+// подтверждение смены стадии: случайное нажатие не должно переводить виллу
+function askStage(q,note,btn,cb){sheet(`<h3>${esc(t(q).replace('{v}',villaCode))}</h3><p class="ctx">${esc(t(note))}</p><div class="row"><button class="btn ghost" data-ask="no">${esc(t('cancel'))}</button><button class="btn acc" data-ask="yes">${esc(t(btn))}</button></div>`);
+  $('sh').onclick=e=>{const b=e.target.closest('[data-ask]'); if(!b) return; closeSheet(); if(b.dataset.ask==='yes') cb()}}
 function bindPick(id,cb){const inp=$(id);inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;try{const data=await shrink(f);const p=inp.parentElement;p.style.backgroundImage=`url('${data}')`;p.classList.add('has');cb(data)}catch(e){toast('Фото не читается')}}}
 
 function addSheet(ctx){
@@ -717,7 +720,8 @@ document.addEventListener('click',e=>{
   const a=b.dataset.act;
   if(a==='cancel') return closeSheet();
   if(a==='pushOn') return enablePush();
-  if(a==='startAcc'){doOp({t:'stage',villa:villaCode,stage:'Acceptance'});return}
+  if(a==='startAcc') return askStage('startAsk','startAskNote','startAccept',()=>doOp({t:'stage',villa:villaCode,stage:'Acceptance'}));
+  if(a==='toBuild') return askStage('toBuildAsk','toBuildNote','toBuild',()=>{mode='build';doOp({t:'stage',villa:villaCode,stage:'Build'});toast(t('saved'))});
   if(a==='finish'){doOp({t:'stage',villa:villaCode,stage:'Handed over'});toast(t('finished'));return}
   if(a==='reAcc'){doOp({t:'stage',villa:villaCode,stage:'Acceptance'});return}
 });
