@@ -144,6 +144,10 @@ textarea.in{min-height:84px;resize:vertical}
 .it .il em{font-style:normal;color:var(--bad);font-weight:700;font-size:13px;margin-left:6px}
 .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .tri button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:700;font-size:14px}
+.tri.lock button:not(.on){opacity:.4}.tri.lock .on{opacity:.75}
+.who{font-size:13px;font-weight:400;color:var(--mute);display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center}
+.who:empty{display:none}
+.who .wb{background:none;border:0;padding:4px 0;min-height:32px;font-size:13px;font-weight:600;color:var(--ink)}
 .tri .on.v-ok{background:var(--ok);color:#fff;border-color:var(--ok)}
 .tri .on.v-defect{background:var(--bad);color:#fff;border-color:var(--bad)}
 .tri .on.v-na{background:var(--mute);color:#fff;border-color:var(--mute)}
@@ -251,7 +255,7 @@ demo:'Демо-режим: всё хранится только на этом у
 Build:'Стройка',Acceptance:'Приёмка','Handed over':'Сдана',build:'Стройка',accept:'Приёмка',Check:'Проверка','In progress':'В процессе',Done:'Выполнено',Cancelled:'Отменено',openN:'открытых',resp:'Ответственный',toWork:'В работу',fixedToCheck:'Исправлено → на проверку',returnWork:'Вернуть в работу',cancelD:'Отменить',fx:'исправлено',newD:'Новые, на проверке',awaitFix:'Исправлены, ждут приёмки',inWork:'В работе',byResp:'По ответственным',verifyNote:'Принять или отменить может только автор замечания',
 addDefect:'+ Дефект',newDefect:'Новый дефект',takePhoto:'📷 Снять',fromGal:'🖼 Из галереи',fromFiles:'🖼 Выбрать фото',badPhoto:'Фото не читается. Попробуйте JPG или PNG',maxPhoto:'Можно не больше {n} фото',addPhoto:'+ Фото',pdfMaking:'Готовлю PDF с фото… это может занять до минуты',pdfReady:'PDF готов',sendPdf:'📤 Отправить PDF',openPdf:'Открыть PDF',pdfFail:'Не удалось сделать PDF. Проверьте интернет и попробуйте ещё раз',pdfUnsent:'Часть изменений ещё не отправлена на сервер и в PDF не попала',needNet:'Нужен интернет',share:'📤 Поделиться',shareReady:'📤 Отправить',preparing:'Готовлю фото…',copied:'Текст скопирован',colPh:'Фото',pdfTitle:'Замечания',pdfItems:'шт.',plan:'🗺 План',planType:'Тип',floor:'этаж',zMore:'Снаружи и прочее',contractor:'Подрядчик',allCon:'Все подрядчики',noCon:'Без подрядчика',desc:'Что не так',descPh:'Коротко: что и где',zone:'Где',save:'Сохранить',cancel:'Отмена',close:'Закрыть',
 needPhotoOrText:'Добавьте фото или описание',closeD:'Принять — выполнено',reopen:'Открыть снова',fixPhoto:'📷 Фото после исправления (необязательно)',
-comment:'Комментарий',moveTo:'Раздел приёмки',unsorted:'Без раздела',startAccept:'Начать приёмку',startAsk:'Начать приёмку {v}?',startAskNote:'Вилла перейдёт из стройки в приёмку. Если ошиблись, её можно вернуть.',toBuild:'↩ Вернуть в стройку',toBuildAsk:'Вернуть {v} в стройку?',toBuildNote:'Замечания и отметки чек-листа сохранятся. Когда приёмку начнут снова, отметки будут на месте.',
+comment:'Комментарий',moveTo:'Раздел приёмки',unsorted:'Без раздела',startAccept:'Начать приёмку',startAsk:'Начать приёмку {v}?',startAskNote:'Назначьте ответственного за каждый раздел. Отметки сможет ставить только он.',accResp:'Ответственные за приёмку',accRespBtn:'👤 Ответственные',accNoResp:'Не назначены ответственные: {n} разд. Пока их нет, отметки ставить нельзя.',accAssign:'Назначить ответственных',accMgr:'Назначает администратор или главный по объекту.',startMgr:'Начать приёмку может администратор или главный по объекту.',finMgr:'Завершить приёмку может администратор или главный по объекту.',pick:'— выберите —',bySec:'Как у раздела',onlyResp:'Отметку ставит только {n}',noRespYet:'Сначала назначьте ответственного',respFor:'Ответственный за пункт',toBuild:'↩ Вернуть в стройку',toBuildAsk:'Вернуть {v} в стройку?',toBuildNote:'Замечания и отметки чек-листа сохранятся. Когда приёмку начнут снова, отметки будут на месте.',
 startAcceptHint:'Откроется чек-лист по разделам. Открытые дефекты стройки останутся в списке — их нужно закрыть до конца приёмки.',
 tails:'Хвосты со стройки',tailsHint:'Открытые дефекты со стройки. Закройте их или разнесите по разделам.',checked:'проверено',finish:'Завершить приёмку',
 cantFinish:'Пока нельзя завершить:',notChecked:'не проверено пунктов',openLeft:'не закрыто дефектов',finished:'Объект сдан',ok:'Ок',defect:'Дефект',na:'Н/П',
@@ -266,7 +270,7 @@ demo:'Demo mode: data stays on this device only. PIN for everyone is 1111.',vill
 Build:'Construction',Acceptance:'Acceptance','Handed over':'Handed over',build:'Construction',accept:'Acceptance',Check:'Check','In progress':'In progress',Done:'Done',Cancelled:'Cancelled',openN:'open',resp:'Responsible',toWork:'Take into work',fixedToCheck:'Fixed → send for check',returnWork:'Back to work',cancelD:'Cancel',fx:'fixed',newD:'New, to check',awaitFix:'Fixed, awaiting acceptance',inWork:'In progress',byResp:'By responsible',verifyNote:'Only the author of the defect can accept or cancel',
 addDefect:'+ Defect',newDefect:'New defect',takePhoto:'📷 Take photo',fromGal:'🖼 From gallery',fromFiles:'🖼 Choose photos',badPhoto:'Cannot read this photo. Try JPG or PNG',maxPhoto:'No more than {n} photos',addPhoto:'+ Photo',pdfMaking:'Making PDF with photos… this can take up to a minute',pdfReady:'PDF is ready',sendPdf:'📤 Send PDF',openPdf:'Open PDF',pdfFail:'Could not make the PDF. Check the internet and try again',pdfUnsent:'Some changes are not sent to the server yet and are not in the PDF',needNet:'Internet is needed',share:'📤 Share',shareReady:'📤 Send',preparing:'Preparing photos…',copied:'Text copied',colPh:'Photo',pdfTitle:'Defects',pdfItems:'items',plan:'🗺 Plan',planType:'Type',floor:'floor',zMore:'Outside and other',contractor:'Contractor',allCon:'All contractors',noCon:'No contractor',desc:'What is wrong',descPh:'Short: what and where',zone:'Where',save:'Save',cancel:'Cancel',close:'Close',
 needPhotoOrText:'Add a photo or a description',closeD:'Accept — done',reopen:'Reopen',fixPhoto:'📷 Photo after fix (optional)',
-comment:'Comment',moveTo:'Acceptance section',unsorted:'No section',startAccept:'Start acceptance',startAsk:'Start acceptance of {v}?',startAskNote:'The villa moves from construction to acceptance. If it is a mistake, you can return it.',toBuild:'↩ Return to construction',toBuildAsk:'Return {v} to construction?',toBuildNote:'Defects and checklist marks are kept. They will be there when acceptance starts again.',
+comment:'Comment',moveTo:'Acceptance section',unsorted:'No section',startAccept:'Start acceptance',startAsk:'Start acceptance of {v}?',startAskNote:'Choose a responsible person for each section. Only this person can set the marks.',accResp:'Responsible for acceptance',accRespBtn:'👤 Responsible',accNoResp:'No responsible person in {n} section(s). Marks are locked until they are assigned.',accAssign:'Assign responsible persons',accMgr:'Assigned by the admin or the site lead.',startMgr:'Acceptance is started by the admin or the site lead.',finMgr:'Acceptance is finished by the admin or the site lead.',pick:'— choose —',bySec:'Same as section',onlyResp:'Only {n} can set this mark',noRespYet:'Assign a responsible person first',respFor:'Responsible for this item',toBuild:'↩ Return to construction',toBuildAsk:'Return {v} to construction?',toBuildNote:'Defects and checklist marks are kept. They will be there when acceptance starts again.',
 startAcceptHint:'Opens the checklist by section. Open construction defects stay listed and must be closed before acceptance ends.',
 tails:'Leftovers from construction',tailsHint:'Open construction defects. Close them or assign them to sections.',checked:'checked',finish:'Finish acceptance',
 cantFinish:'Cannot finish yet:',notChecked:'items not checked',openLeft:'defects not closed',finished:'Site handed over',ok:'OK',defect:'Defect',na:'N/A',
@@ -288,6 +292,7 @@ let me=LS.get('me',null);
 let cache=LS.get('cache',null);
 let queue=LS.get('queue',[]);
 let users=LS.get('users',[]);
+let staff=LS.get('staff',[]); // кого можно назначить ответственным за приёмку
 let contr=LS.get('contr',[]); // подрядчики с листа Contractors
 let resp=LS.get('resp',[]); // ответственные с листа Responsible (+ пользователи), приходят с сервера
 const now=()=>new Date().toISOString();
@@ -318,7 +323,8 @@ const auth=()=>({name:me&&me.name,pin:me&&me.pin});
 function apply(op){
   if(op.t==='add') cache.defects.push(op.d);
   if(op.t==='upd'){const d=cache.defects.find(x=>x.id===op.id); if(d) Object.assign(d,op.patch)}
-  if(op.t==='item'){(cache.acc[op.villa]=cache.acc[op.villa]||{})[op.item]=op.v}
+  if(op.t==='item'){const a=cache.acc[op.villa]=cache.acc[op.villa]||{}; a[op.item]=Object.assign({},a[op.item],op.v)}
+  if(op.t==='accResp'){const a=cache.acc[op.villa]=cache.acc[op.villa]||{}; Object.keys(op.map).forEach(k=>{a[k]=Object.assign({st:''},a[k],{resp:op.map[k]})})}
   if(op.t==='stage'){const v=cache.villas.find(x=>x.code===op.villa); if(v) v.stage=op.stage}
 }
 function doOp(op){apply(op); if(!DEMO) queue.push(op); save(); render(); flush()}
@@ -338,6 +344,7 @@ function mergeServer(data){ // серверные данные + ещё не о�
   cache={villas:data.villas,defects:data.defects,acc:data.acc}; queue.forEach(apply);
   if(data.resp){resp=data.resp;LS.set('resp',resp)}
   if(data.contractors){contr=data.contractors;LS.set('contr',contr)}
+  if(data.staff){staff=data.staff;LS.set('staff',staff)}
 }
 async function pull(){
   if(DEMO) return;
@@ -486,32 +493,59 @@ function rVilla(){
   } else rAccept(v);
 }
 
+/* Приёмка: у раздела свой ответственный, у пункта — тот же, если не сменили; отметку ставит только он */
+const isMgr=v=>!!me&&!!v&&(me.role==='admin'||(me.role!=='contractor'&&!!v.lead&&v.lead===me.name));
+const accOf=(v,k)=>((cache.acc[v.code]||{})[k]||{});
+const itemResp=(v,id)=>accOf(v,id).resp||accOf(v,id.split('-')[0]).resp||'';
+const canMark=(v,id)=>me.role!=='contractor'&&itemResp(v,id)===me.name;
+const noResp=v=>CL.sections.filter(([s])=>!accOf(v,s).resp).length;
+const staffOpts=(sel,first)=>{const l=(DEMO||!staff.length)?users.filter(u=>u.role!=='contractor').map(u=>u.name):staff;
+  return `<option value="">${esc(first)}</option>`+(sel&&l.indexOf(sel)<0?[sel]:[]).concat(l).map(n=>`<option value="${esc(n)}" ${n===sel?'selected':''}>${esc(n)}</option>`).join('')};
+// назначение по разделам: при старте приёмки и потом; пока выбраны не все, кнопка неактивна
+function respSheet(v,start){
+  sheet(`<h3>${esc(start?t('startAsk').replace('{v}',v.code):t('accResp')+' · '+v.code)}</h3><p class="ctx">${esc(t('startAskNote'))}</p>
+  ${CL.sections.map(([s])=>`<label class="field"><span>${esc(secName(s))}</span><select class="in" data-rsec="${s}">${staffOpts(accOf(v,s).resp||'',t('pick'))}</select></label>`).join('')}
+  <div class="row"><button class="btn ghost" data-ask="no">${esc(t('cancel'))}</button><button class="btn acc" data-ask="yes">${esc(t(start?'startAccept':'save'))}</button></div>`);
+  const sels=[...$('sh').querySelectorAll('[data-rsec]')], yes=$('sh').querySelector('[data-ask=yes]');
+  const chk=()=>{yes.disabled=sels.some(x=>!x.value)}; chk(); sels.forEach(x=>x.onchange=chk);
+  $('sh').onclick=e=>{const b=e.target.closest('[data-ask]'); if(!b) return;
+    if(b.dataset.ask==='yes'){const map={}; sels.forEach(x=>{if(x.value!==(accOf(v,x.dataset.rsec).resp||'')) map[x.dataset.rsec]=x.value});
+      closeSheet(); if(Object.keys(map).length) doOp({t:'accResp',villa:v.code,map}); if(start) doOp({t:'stage',villa:v.code,stage:'Acceptance'}); toast(t('saved'))}
+    else closeSheet()}}
+// смена ответственного у одного пункта
+function itemRespSheet(v,id){const sec=accOf(v,id.split('-')[0]).resp||'';
+  sheet(`<h3>${esc(t('respFor'))}</h3><p class="ctx">${esc(itemName(id))}</p><select class="in" id="irs">${staffOpts(accOf(v,id).resp||'',t('bySec')+(sec?' · '+sec:''))}</select>
+  <div class="row" style="margin-top:14px"><button class="btn ghost" data-ask="no">${esc(t('cancel'))}</button><button class="btn acc" data-ask="yes">${esc(t('save'))}</button></div>`);
+  $('sh').onclick=e=>{const b=e.target.closest('[data-ask]'); if(!b) return; const val=$('irs').value; closeSheet();
+    if(b.dataset.ask==='yes'){doOp({t:'accResp',villa:v.code,map:{[id]:val}});toast(t('saved'))}}}
 function rAccept(v){
-  const el=$('pAccept');
+  const el=$('pAccept'), mgr=isMgr(v);
   if(v.stage==='Build'){
-    el.innerHTML=`<div class="card"><p style="margin:0 0 14px">${esc(t('startAcceptHint'))}</p>${can('stage')?`<button class="btn acc" data-act="startAcc">${esc(t('startAccept'))}</button>`:''}</div>`;
+    el.innerHTML=`<div class="card"><p style="margin:0 0 14px">${esc(t('startAcceptHint'))}</p>${mgr?`<button class="btn acc" data-act="startAcc">${esc(t('startAccept'))}</button>`:`<p class="note">${esc(t('startMgr'))}</p>`}</div>`;
     return;
   }
   const acc=cache.acc[v.code]||{}, ds=vDefects(v.code);
   const done=ITEMS.filter(i=>acc[i.id]&&acc[i.id].st).length;
   const tails=ds.filter(d=>!d.item&&!d.section&&isOpen(d));
   const openAll=ds.filter(isOpen).length;
-  let h=`<div class="card" style="margin-bottom:12px"><b>${done} / ${ITEMS.length}</b> <span class="mute">${esc(t('checked'))}</span>${openAll?` · <b style="color:var(--bad)">${openAll}</b> <span class="mute">${esc(t('openLeft'))}</span>`:''}<div class="prog"><i style="width:${Math.round(done/ITEMS.length*100)}%"></i></div>${v.stage==='Acceptance'&&can('stage')?`<button class="lnk" style="padding:8px 0 0" data-act="toBuild">${esc(t('toBuild'))}</button>`:''}</div>`;
+  let h=`<div class="card" style="margin-bottom:12px"><b>${done} / ${ITEMS.length}</b> <span class="mute">${esc(t('checked'))}</span>${openAll?` · <b style="color:var(--bad)">${openAll}</b> <span class="mute">${esc(t('openLeft'))}</span>`:''}<div class="prog"><i style="width:${Math.round(done/ITEMS.length*100)}%"></i></div>${v.stage==='Acceptance'&&mgr?`<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><button class="lnk" style="padding:8px 0 0" data-act="accResp">${esc(t('accRespBtn'))}</button><button class="lnk" style="padding:8px 0 0" data-act="toBuild">${esc(t('toBuild'))}</button></div>`:''}</div>`;
+  const nr=noResp(v); if(nr&&v.stage==='Acceptance') h+=`<div class="tails"><p style="margin:0 0 10px">${esc(t('accNoResp').replace('{n}',nr))}</p>${mgr?`<button class="btn acc" data-act="accResp">${esc(t('accAssign'))}</button>`:`<p class="note" style="margin:0">${esc(t('accMgr'))}</p>`}</div>`;
   if(tails.length) h+=`<div class="tails"><h3>${esc(t('tails'))} · ${tails.length}</h3><p class="note" style="margin:0 0 10px">${esc(t('tailsHint'))}</p><div class="dl">${tails.map(dCard).join('')}</div></div>`;
   h+=CL.sections.map(([sid])=>{
     const its=ITEMS.filter(i=>i.s===sid); const sd=its.filter(i=>acc[i.id]&&acc[i.id].st).length;
     const secDefs=ds.filter(d=>d.section===sid&&!d.item);
     const openInSec=ds.filter(d=>d.section===sid&&isOpen(d)).length;
-    return `<details class="sec" data-sec="${sid}" ${openSecs.has(sid)?'open':''}><summary><span class="sn">${esc(secName(sid))}</span>${openInSec?`<span class="st s-Check">${openInSec}</span>`:''}<span class="sp ${sd===its.length?'full':''}">${sd}/${its.length}</span></summary>
+    return `<details class="sec" data-sec="${sid}" ${openSecs.has(sid)?'open':''}><summary><span class="sn">${esc(secName(sid))}${accOf(v,sid).resp?`<small class="who">👤 ${esc(accOf(v,sid).resp)}</small>`:''}</span>${openInSec?`<span class="st s-Check">${openInSec}</span>`:''}<span class="sp ${sd===its.length?'full':''}">${sd}/${its.length}</span></summary>
     ${secDefs.length?`<div class="it"><div class="idl">${secDefs.map(dCard).join('')}</div></div>`:''}
     ${its.map((i,n)=>{const st=acc[i.id]&&acc[i.id].st;const idf=ds.filter(d=>d.item===i.id);const op=idf.filter(isOpen).length;
       const sub=i.g&&(n===0||its[n-1].g!==i.g)?`<div class="sub">${esc(grpName(i.g))}</div>`:'';
       return sub+`<div class="it"><div class="il">${esc(lang==='ru'?i.ru:i.en)}${op?`<em>⚑ ${op}</em>`:''}</div>
-      <div class="tri">${['ok','defect','na'].map(k=>`<button class="v-${k} ${st===k?'on':''}" data-item="${i.id}" data-v="${k}">${esc(t(k))}</button>`).join('')}</div>
+      <div class="who">${itemResp(v,i.id)?(mgr&&v.stage==='Acceptance'?`<button class="wb" data-iresp="${i.id}">👤 ${esc(itemResp(v,i.id))} ✎</button>`:`👤 ${esc(itemResp(v,i.id))}`):''}${st&&acc[i.id].by?`<span>✓ ${esc(acc[i.id].by)} · ${esc(fmt(acc[i.id].at))}</span>`:''}</div>
+      <div class="tri${canMark(v,i.id)?'':' lock'}">${['ok','defect','na'].map(k=>`<button class="v-${k} ${st===k?'on':''}" data-item="${i.id}" data-v="${k}">${esc(t(k))}</button>`).join('')}</div>
       ${idf.length?`<div class="idl">${idf.map(dCard).join('')}</div>`:''}</div>`}).join('')}</details>`}).join('');
   const why=[]; if(done<ITEMS.length) why.push(`${ITEMS.length-done} ${t('notChecked')}`); if(openAll) why.push(`${openAll} ${t('openLeft')}`);
-  if(v.stage==='Acceptance') h+=`<div class="fin">${can('stage')?`<button class="btn ok" data-act="finish" ${why.length?'disabled':''}>${esc(t('finish'))}</button>`:''}${why.length?`<p class="why">${esc(t('cantFinish'))} ${esc(why.join(', '))}</p>`:''}</div>`;
-  else h+=`<div class="fin card"><b style="color:var(--ok)">✓ ${esc(t('finished'))}</b>${can('stage')?`<button class="lnk" style="display:block" data-act="reAcc">${esc(t('reopenAccept'))}</button>`:''}</div>`;
+  if(v.stage==='Acceptance') h+=`<div class="fin">${mgr?`<button class="btn ok" data-act="finish" ${why.length?'disabled':''}>${esc(t('finish'))}</button>`:`<p class="note">${esc(t('finMgr'))}</p>`}${why.length?`<p class="why">${esc(t('cantFinish'))} ${esc(why.join(', '))}</p>`:''}</div>`;
+  else h+=`<div class="fin card"><b style="color:var(--ok)">✓ ${esc(t('finished'))}</b>${mgr?`<button class="lnk" style="display:block" data-act="reAcc">${esc(t('reopenAccept'))}</button>`:''}</div>`;
   el.innerHTML=h;
   const fab=$('fab'); fab.textContent=t('addDefect'); fab.classList.remove('hide'); fab.onclick=()=>addSheet({});
 }
@@ -737,7 +771,9 @@ document.addEventListener('click',e=>{
   if(b.dataset.stage){stageFilter=b.dataset.stage;return render()}
   if(b.dataset.mode){mode=b.dataset.mode;return render()}
   if(b.dataset.tab){if(b.dataset.tab==='logout'){me=null;LS.set('me',null);view='login';loadUsers();return render()} return go(b.dataset.tab)}
+  if(b.dataset.iresp) return itemRespSheet(villa(),b.dataset.iresp);
   if(b.dataset.item){ if(!can('check')) return toast(t('noRight'));
+    if(!canMark(villa(),b.dataset.item)){const n=itemResp(villa(),b.dataset.item); return toast(n?t('onlyResp').replace('{n}',n):t('noRespYet'))}
     const v=villa(), cur=(cache.acc[v.code]||{})[b.dataset.item], val=b.dataset.v;
     const st=cur&&cur.st===val&&val!=='defect'?'':val;
     doOp({t:'item',villa:v.code,item:b.dataset.item,v:{st,by:me.name,at:now()}});
@@ -746,7 +782,8 @@ document.addEventListener('click',e=>{
   const a=b.dataset.act;
   if(a==='cancel') return closeSheet();
   if(a==='pushOn') return enablePush();
-  if(a==='startAcc') return askStage('startAsk','startAskNote','startAccept',()=>doOp({t:'stage',villa:villaCode,stage:'Acceptance'}));
+  if(a==='startAcc') return respSheet(villa(),true);
+  if(a==='accResp') return respSheet(villa(),false);
   if(a==='toBuild') return askStage('toBuildAsk','toBuildNote','toBuild',()=>{mode='build';doOp({t:'stage',villa:villaCode,stage:'Build'});toast(t('saved'))});
   if(a==='finish'){doOp({t:'stage',villa:villaCode,stage:'Handed over'});toast(t('finished'));return}
   if(a==='reAcc'){doOp({t:'stage',villa:villaCode,stage:'Acceptance'});return}
