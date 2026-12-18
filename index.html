@@ -259,7 +259,7 @@ comment:'Комментарий',moveTo:'Раздел приёмки',unsorted:'
 startAcceptHint:'Откроется чек-лист по разделам. Открытые дефекты стройки останутся в списке — их нужно закрыть до конца приёмки.',
 tails:'Хвосты со стройки',tailsHint:'Открытые дефекты со стройки. Закройте их или разнесите по разделам.',checked:'проверено',finish:'Завершить приёмку',
 cantFinish:'Пока нельзя завершить:',notChecked:'не проверено пунктов',openLeft:'не закрыто дефектов',finished:'Объект сдан',ok:'Ок',defect:'Дефект',na:'Н/П',
-noDefects:'Дефектов нет',showClosed:'Показать выполненные и отменённые',hideClosed:'Скрыть выполненные',offline:'Нет связи: {n} изм. ждут отправки',memFull:'Память телефона заполнена — подключитесь к сети',saved:'Сохранено',
+noDefects:'Дефектов нет',showClosed:'Показать выполненные и отменённые',hideClosed:'Скрыть выполненные',offline:'Нет связи: {n} изм. ждут отправки',sending:'Отправляю: осталось {n}',noNet:'Нет связи. Всё сохранено в телефоне и отправится само',memFull:'Память телефона заполнена — подключитесь к сети',saved:'Сохранено',
 total:'Всего дефектов',awaiting:'Ждут проверки',older14:'Открыты дольше 14 дней',inAccept:'Объектов на приёмке',bySection:'Открытые дефекты по разделам',byVilla:'По объектам',
 villa:'Объект',progress:'Приёмка',noRight:'Нет прав для этого действия',reopenAccept:'Вернуть в приёмку',
 sample:'Демо-данные для примера. В рабочей версии объекты и люди берутся из Google-таблицы.',by:'Автор',fixedBy:'Исправил',closedBy:'Закрыл',
@@ -274,7 +274,7 @@ comment:'Comment',moveTo:'Acceptance section',unsorted:'No section',startAccept:
 startAcceptHint:'Opens the checklist by section. Open construction defects stay listed and must be closed before acceptance ends.',
 tails:'Leftovers from construction',tailsHint:'Open construction defects. Close them or assign them to sections.',checked:'checked',finish:'Finish acceptance',
 cantFinish:'Cannot finish yet:',notChecked:'items not checked',openLeft:'defects not closed',finished:'Site handed over',ok:'OK',defect:'Defect',na:'N/A',
-noDefects:'No defects',showClosed:'Show done & cancelled',hideClosed:'Hide done',offline:'Offline: {n} changes waiting',memFull:'Phone memory is full - connect to the internet',saved:'Saved',
+noDefects:'No defects',showClosed:'Show done & cancelled',hideClosed:'Hide done',offline:'Offline: {n} changes waiting',sending:'Sending: {n} left',noNet:'No connection. Everything is saved on the phone and will be sent automatically',memFull:'Phone memory is full - connect to the internet',saved:'Saved',
 total:'Total defects',awaiting:'Awaiting check',older14:'Open over 14 days',inAccept:'Sites in acceptance',bySection:'Open defects by section',byVilla:'By site',
 villa:'Site',progress:'Acceptance',noRight:'Not allowed for your role',reopenAccept:'Back to acceptance',
 sample:'Sample data for the demo. The live version takes sites and people from the Google Sheet.',by:'By',fixedBy:'Fixed by',closedBy:'Closed by',
@@ -289,8 +289,8 @@ const itemName=id=>{const i=ITEMS.find(x=>x.id===id);return i?(lang==='ru'?i.ru:
 
 /* ===== Данные ===== */
 let me=LS.get('me',null);
-let cache=LS.get('cache',null);
-let queue=LS.get('queue',[]);
+let cache=DEMO?LS.get('cache',null):null; // рабочие данные читаются из IndexedDB при запуске (dbLoad)
+let queue=[];
 let users=LS.get('users',[]);
 let staff=LS.get('staff',[]); // кого можно назначить ответственным за приёмку
 let contr=LS.get('contr',[]); // подрядчики с листа Contractors
@@ -312,47 +312,92 @@ function demoSeed(){
   acc:{B01:{'site-1':{st:'ok'},'site-2':{st:'ok'},'site-3':{st:'ok'},'roof-1':{st:'ok'},'roof-4':{st:'defect'}}}};
 }
 if(DEMO){ if(!cache){const s=demoSeed();users=s.users;cache={villas:s.villas,defects:s.defects,acc:s.acc};LS.set('users',users);LS.set('cache',cache)} }
-const save=()=>{LS.set('cache',cache);if(!LS.set('queue',queue))toast('⚠ '+t('memFull'))};
+const saveLS=()=>{LS.set('cache',cache);if(!LS.set('queue',queue))toast('⚠ '+t('memFull'))}; // демо и запасной вариант, если IndexedDB недоступна
 
-async function call(action,body){
-  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action},body||{}))});
-  const j=await r.json(); if(!j.ok) throw new Error(j.error||'error'); return j;
+/* Память телефона — IndexedDB (в localStorage помещалось около 10 фото): kv.base = последние данные сервера, kv.auth = вход для досылки из sw.js,
+   q = неотправленные изменения по одному. На экране всегда base + q. Схема базы повторена в sw.js. */
+let db=null, ready=DEMO;
+const openDb=()=>new Promise((ok,no)=>{const r=indexedDB.open('defects',1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('q',{keyPath:'k'})}; r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error)});
+const ask=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function tx(f){const run=()=>new Promise((ok,no)=>{const x=db.transaction(['kv','q'],'readwrite'); x.oncomplete=()=>ok(); x.onerror=x.onabort=()=>no(x.error); f(x.objectStore('kv'),x.objectStore('q'))});
+  try{return await run()}catch(e){ if(e&&(e.name==='InvalidStateError'||/lost|clos/i.test(e.message||''))){db=await openDb();return run()} throw e}} // iOS закрывает базу в фоне
+let lastK=0; const nextK=()=>lastK=Math.max(lastK+1,Date.now()*1000);
+async function dbLoad(){
+  const oq=LS.get('queue',[]), oc=LS.get('cache',null);
+  oq.forEach((o,i)=>{o.k=o.k||i+1}); // постоянные номера: повторный перенос после сбоя не задвоит записи
+  try{
+    db=await Promise.race([openDb(),new Promise((_,no)=>setTimeout(()=>no(new Error('idb')),4000))]);
+    if(oq.length||oc){ // перенос из старой памяти: сначала записали в новую, потом убрали старое
+            await tx((kv,q)=>{if(oc)kv.put(oc,'base');oq.forEach(o=>q.put(o))}); localStorage.removeItem('queue'); localStorage.removeItem('cache')}
+    if(me) await tx(kv=>kv.put(auth(),'auth'));
+    const x=db.transaction(['kv','q']); const [b,q]=await Promise.all([ask(x.objectStore('kv').get('base')),ask(x.objectStore('q').getAll())]);
+    cache=b||null; queue=q;
+  }catch(e){ db=null; cache=oc; queue=oq }
+  queue.forEach(o=>{lastK=Math.max(lastK,o.k)}); if(cache) queue.forEach(apply);
+}
+const bgSync=()=>{if('serviceWorker' in navigator) navigator.serviceWorker.ready.then(r=>r.sync&&r.sync.register('send')).catch(()=>{})};
+
+let curReq=null; // текущая отправка: при смене сети обрываем зависшую и шлём заново (сервер повторы узнаёт по ID)
+async function call(action,body,ms){
+  const c=new AbortController(), tm=setTimeout(()=>c.abort(),ms||60000); if(action==='ops') curReq=c;
+  try{
+    const r=await fetch(API_URL,{method:'POST',signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action},body||{}))});
+    const j=await r.json(); if(!j.ok) throw new Error(j.error||'error'); return j;
+  }finally{clearTimeout(tm); if(curReq===c) curReq=null}
 }
 const auth=()=>({name:me&&me.name,pin:me&&me.pin});
+const isNetErr=e=>!navigator.onLine||e.name==='AbortError'||e.name==='TypeError'||/fetch|network|load failed|abort/i.test(e.message||'');
 
 function apply(op){
-  if(op.t==='add') cache.defects.push(op.d);
+  if(op.t==='add'&&!cache.defects.some(x=>x.id===op.d.id)) cache.defects.push(op.d);
   if(op.t==='upd'){const d=cache.defects.find(x=>x.id===op.id); if(d) Object.assign(d,op.patch)}
   if(op.t==='item'){const a=cache.acc[op.villa]=cache.acc[op.villa]||{}; a[op.item]=Object.assign({},a[op.item],op.v)}
   if(op.t==='accResp'){const a=cache.acc[op.villa]=cache.acc[op.villa]||{}; Object.keys(op.map).forEach(k=>{a[k]=Object.assign({st:''},a[k],{resp:op.map[k]})})}
   if(op.t==='stage'){const v=cache.villas.find(x=>x.code===op.villa); if(v) v.stage=op.stage}
 }
-function doOp(op){apply(op); if(!DEMO) queue.push(op); save(); render(); flush()}
+function doOp(op){
+  if(!DEMO){op.k=nextK();queue.push(op)}
+  if(db) tx((kv,q)=>q.put(op)).then(bgSync,()=>toast('⚠ '+t('memFull')));
+  apply(op); if(!db) saveLS(); render(); flush()}
 
-let flushing=false;
+let flushing=false, pulling=false, seq=0, lastPull=0; // seq растёт с каждой отправкой: более старый ответ pull не должен её затереть
 async function flush(){
-  if(DEMO||flushing) return; netBar();
-  if(!queue.length) return;
-  flushing=true;
-  try{ let n=0,sz=0; while(n<queue.length&&n<5){sz+=JSON.stringify(queue[n]).length; if(n&&sz>1500000)break; n++} const batch=queue.slice(0,n); const j=await call('ops',{auth:auth(),ops:batch});
-    queue=queue.slice(batch.length); mergeServer(j.data); save(); render();
-    if(queue.length){flushing=false; return flush()} }
-  catch(e){ /* остаётся в очереди; ошибку сервера показываем, обрыв сети — нет */ if(navigator.onLine&&!/fetch|network|load failed/i.test(e.message)) toast('⚠ '+t('syncErr')+': '+e.message) }
+  if(DEMO||!ready) return;
+  if(flushing||!me||!queue.length||!navigator.onLine) return netBar();
+  flushing=true; netBar();
+  const work=async()=>{ while(me&&queue.length){
+    let n=0,sz=0; while(n<queue.length&&n<5){sz+=JSON.stringify(queue[n]).length; if(n&&sz>1500000)break; n++}
+    const batch=queue.slice(0,n), j=await call('ops',{auth:auth(),ops:batch},45000+sz/10);
+    drop(batch.map(o=>o.k),j.data,true) } };
+  try{ await (navigator.locks?navigator.locks.request('defects-send',{ifAvailable:true},l=>l?work():void setTimeout(flush,2000)):work()) } // не одновременно с досылкой из sw.js
+  catch(e){ if(!isNetErr(e)) toast('⚠ '+t('syncErr')+': '+e.message) } // изменения остаются в очереди; обрыв сети не показываем
   flushing=false; netBar();
 }
-function mergeServer(data){ // серверные данные + ещё не отправленные изменения поверх
-  cache={villas:data.villas,defects:data.defects,acc:data.acc}; queue.forEach(apply);
+function drop(ks,data,store){seq++; queue=queue.filter(o=>ks.indexOf(o.k)<0); mergeServer(data,ks,store); render(); netBar()} // отправлено: убрать из очереди
+function mergeServer(data,ks,store){ // серверные данные + ещё не отправленные изменения поверх
+  cache={villas:data.villas,defects:data.defects,acc:data.acc};
+  if(db&&store) tx((kv,q)=>{kv.put(cache,'base');(ks||[]).forEach(k=>q.delete(k))}).catch(()=>{}); // копия снимается до наложения очереди
+  queue.forEach(apply); if(!db) saveLS();
   if(data.resp){resp=data.resp;LS.set('resp',resp)}
   if(data.contractors){contr=data.contractors;LS.set('contr',contr)}
   if(data.staff){staff=data.staff;LS.set('staff',staff)}
 }
-async function pull(){
-  if(DEMO) return;
-  try{ const j=await call('sync',{auth:auth()}); mergeServer(j.data); save(); render() }catch(e){ toast(t('syncErr')) }
-  netBar();
+async function pull(loud){
+  if(DEMO||!ready||!me||flushing) return;
+  if(!navigator.onLine){ if(loud) toast(t('noNet')); return }
+  if(pulling) return; pulling=true; const s=seq, who=me.name;
+  try{ const j=await call('sync',{auth:auth()},30000); lastPull=Date.now(); if(s===seq&&me&&me.name===who){mergeServer(j.data,null,true);render()} }
+  catch(e){ if(!isNetErr(e)) toast(t('syncErr')); else if(loud) toast(t('noNet')) }
+  pulling=false; netBar();
 }
-function netBar(){const n=$('net'); if(!DEMO&&queue.length){n.textContent=t('offline').replace('{n}',queue.length);n.classList.remove('hide')} else n.classList.add('hide')}
-addEventListener('online',flush);
+const syncNow=loud=>queue.length?flush():pull(loud);
+function netBar(){const n=$('net'); if(!DEMO&&queue.length){n.textContent=t(flushing?'sending':'offline').replace('{n}',queue.length);n.classList.remove('hide')} else n.classList.add('hide')}
+// появилась связь или приложение снова на экране — сразу отправляем
+addEventListener('online',()=>{if(curReq)curReq.abort();
+  const c='serviceWorker' in navigator&&navigator.serviceWorker.controller; if(c) c.postMessage('retry'); setTimeout(syncNow,300)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(queue.length||Date.now()-lastPull>15000)) syncNow()});
+setInterval(()=>{if(queue.length) flush()},15000);
 
 /* ===== Push-уведомления главному ответственному (Firebase Cloud Messaging) ===== */
 const FB={apiKey:'AIzaSyB3rCf_9_ziQpkzmxwI65U0S9ZakVjJMVA',authDomain:'defects-app-7061c.firebaseapp.com',projectId:'defects-app-7061c',messagingSenderId:'103008619449',appId:'1:103008619449:web:575fb0f765240c9ee88468'}; // публичная веб-конфигурация Firebase (не секрет)
@@ -376,8 +421,8 @@ async function enablePush(){
 // переход из уведомления: #v=КОД объекта
 function openFromHash(){const m=/^#v=(.+)$/.exec(location.hash); if(!m||!me||!cache) return; const c=decodeURIComponent(m[1]); if(cache.villas.some(v=>v.code===c)) go('villa',c)}
 addEventListener('hashchange',openFromHash);
-if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.open){location.hash=new URL(e.data.open).hash;openFromHash()}});
-setInterval(()=>{ if(me&&!DEMO){ queue.length?flush():pull() } },60000);
+if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.sent&&ready&&me) return drop(e.data.sent,e.data.data); if(e.data&&e.data.open){location.hash=new URL(e.data.open).hash;openFromHash()}});
+setInterval(()=>{ if(!document.hidden) syncNow() },60000);
 
 /* ===== Права ===== */
 const can=a=>{const r=me&&me.role; if(r==='contractor') return a==='add'||a==='fix'||a==='work'; return true};
@@ -422,7 +467,9 @@ function gallery(p){const l=phList(p);if(!l.length)return '';
   return l.length===1?one(l[0]):`<div class="gal">${l.map(one).join('')}</div>`}
 const fmt=s=>{if(!s)return '';const d=new Date(s);return d.toLocaleDateString(lang==='ru'?'ru-RU':'en-GB',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString(lang==='ru'?'ru-RU':'en-GB',{hour:'2-digit',minute:'2-digit'})};
 
+let newVer=false; // вышла новая версия: перезапускаемся только на списке объектов, чтобы не прервать работу
 function render(){
+  if(newVer&&view==='villas'&&!shown('ov')&&document.activeElement!==$('q')){newVer=false;location.reload();return}
   navSync();
   document.documentElement.lang=lang; $('langBtn').textContent=lang==='ru'?'EN':'RU';
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
@@ -451,7 +498,7 @@ async function loadUsers(){ if(DEMO) return; try{const j=await call('boot');user
 $('lgGo').onclick=async()=>{
   const name=$('lgName').value, pin=$('lgPin').value.trim(); $('lgErr').textContent='';
   if(DEMO){const u=users.find(u=>u.name===name&&u.pin===pin); if(!u){$('lgErr').textContent=t('badPin');return} me={name,role:u.role,pin}; LS.set('me',me); return go('villas')}
-  try{ const j=await call('login',{auth:{name,pin}}); me={name,role:j.data.role,pin}; LS.set('me',me); mergeServer(j.data.sync); save(); go('villas') }
+  try{ const j=await call('login',{auth:{name,pin}}); me={name,role:j.data.role,pin}; LS.set('me',me); mergeServer(j.data.sync,null,true); if(db) tx(kv=>kv.put(auth(),'auth')).catch(()=>{}); go('villas') }
   catch(e){ $('lgErr').textContent=e.message==='auth'?t('badPin'):t('syncErr') }
 };
 
@@ -770,7 +817,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.def) return defSheet(b.dataset.def);
   if(b.dataset.stage){stageFilter=b.dataset.stage;return render()}
   if(b.dataset.mode){mode=b.dataset.mode;return render()}
-  if(b.dataset.tab){if(b.dataset.tab==='logout'){me=null;LS.set('me',null);view='login';loadUsers();return render()} return go(b.dataset.tab)}
+  if(b.dataset.tab){if(b.dataset.tab==='logout'){me=null;LS.set('me',null);if(db)tx(kv=>kv.delete('auth')).catch(()=>{});view='login';loadUsers();return render()} return go(b.dataset.tab)}
   if(b.dataset.iresp) return itemRespSheet(villa(),b.dataset.iresp);
   if(b.dataset.item){ if(!can('check')) return toast(t('noRight'));
     if(!canMark(villa(),b.dataset.item)){const n=itemResp(villa(),b.dataset.item); return toast(n?t('onlyResp').replace('{n}',n):t('noRespYet'))}
@@ -790,7 +837,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('toggle',e=>{const d=e.target; if(d.dataset&&d.dataset.sec){d.open?openSecs.add(d.dataset.sec):openSecs.delete(d.dataset.sec)}},true);
 $('back').onclick=()=>go(villaFrom);
-$('syncBtn').onclick=()=>{flush();pull()};
+$('syncBtn').onclick=()=>{if(!navigator.onLine) return toast(t('noNet')); syncNow(true)};
 $('langBtn').onclick=()=>{lang=lang==='ru'?'en':'ru';LS.set('lang',lang);render()};
 $('toggleClosed').onclick=()=>{showClosed=!showClosed;render()};
 $('vPlan').onclick=()=>openPlan(villaCode);
@@ -801,9 +848,15 @@ $('vPdf').onclick=()=>{const v=villa(); if(!v) return;
 $('q').oninput=()=>rVillas();
 $('lgPin').onkeydown=e=>{if(e.key==='Enter')$('lgGo').click()};
 
-if(!DEMO&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
-if(view==='login') loadUsers(); else pull().then(openFromHash);
-render(); netBar(); flush();
+if(!DEMO&&'serviceWorker' in navigator){const sw=navigator.serviceWorker, had=!!sw.controller;
+  sw.addEventListener('controllerchange',()=>{if(had){newVer=true;render()}});
+  sw.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine) r.update().catch(()=>{})})}).catch(()=>{});
+  sw.ready.then(r=>setTimeout(()=>r.active&&r.active.postMessage('plans'),5000)).catch(()=>{});
+  if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{})} // просим телефон не чистить неотправленное
+// сначала показываем то, что есть в телефоне, потом идём в сеть
+(async()=>{ if(!DEMO) await dbLoad(); ready=true; render(); netBar();
+  if(view==='login') return loadUsers();
+  openFromHash(); if(queue.length) bgSync(); await syncNow(!cache); openFromHash() })();
 }
 </script>
 </body>
