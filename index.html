@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Дефекты объектов</title>
+<title>Redwood Site</title>
 <meta name="theme-color" content="#14171a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Дефекты">
+<meta name="apple-mobile-web-app-title" content="Redwood Site">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -44,7 +44,7 @@ main{max-width:760px;margin:0 auto;padding:14px 14px calc(160px + env(safe-area-
 </style>
 <header class="top" id="top">
   <button class="ib hide" id="back" aria-label="Назад">‹</button>
-  <h1 id="ttl">Дефекты объектов</h1>
+  <h1 id="ttl">Redwood Site</h1>
   <button class="ib hide" id="syncBtn" aria-label="Обновить">⟳</button>
   <button class="ib" id="langBtn">EN</button>
 </header>
@@ -89,6 +89,7 @@ textarea.in{min-height:84px;resize:vertical}
 .b-Build{background:light-dark(#e3e7ec,#2a3038);color:var(--ink)}
 .b-Acceptance{background:#ffe2d4;color:#9a2f00}
 .b-Handed{background:#d6f2e1;color:#0d6a35}
+.b-On{background:#ece4ff;color:#5b3aa8}
 .cnt{margin-top:auto;font-size:13px;color:var(--mute)}
 .ld{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cnt b{color:var(--bad);font-size:18px}
@@ -103,7 +104,7 @@ textarea.in{min-height:84px;resize:vertical}
 </section>
 
 <style>
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
 .seg button{min-height:44px;border:0;border-radius:9px;background:none;font-weight:700;color:var(--mute)}
 .seg button.on{background:var(--ink);color:var(--bg)}
 .dl{display:flex;flex-direction:column;gap:8px}
@@ -118,15 +119,32 @@ textarea.in{min-height:84px;resize:vertical}
 .empty{text-align:center;color:var(--mute);padding:34px 10px}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(68px + env(safe-area-inset-bottom));z-index:16;width:min(520px,calc(100% - 28px));min-height:56px;border:0;border-radius:16px;background:var(--acc);color:#fff;font-size:18px;font-weight:800;box-shadow:0 8px 24px rgba(255,90,31,.35)}
 .lnk{background:none;border:0;color:var(--acc);font-weight:600;padding:12px 0;min-height:44px}
+.s-Open{background:#fde0df;color:#a3120e}.s-Answered{background:#fff0c2;color:#7a5500}.s-Closed{background:light-dark(#e3e7ec,#2a3038);color:var(--mute)}
+.hold{border:2px dashed #7a5cc4;border-radius:12px;padding:12px;margin-bottom:12px}
+.fim{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
+.fim>*{aspect-ratio:1;border-radius:10px;background:var(--bg) center/cover no-repeat;display:block}
+.fl{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
+.fl .f{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--bg);font-size:14px;overflow-wrap:anywhere}
+.thr{display:flex;flex-direction:column;gap:8px;margin:6px 0 14px}
+.rp{background:var(--bg);border-radius:12px;padding:10px 12px;max-width:92%;align-self:flex-start}.rp.me{align-self:flex-end;background:light-dark(#ffe9df,#3a2418)}
+.rp small{color:var(--mute);font-size:12px;display:block;margin-bottom:2px}.rp .fim,.rp .fl{margin:8px 0 0}
+.fbx{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.fbx .fi{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.fbx .fi i{width:44px;height:44px;border-radius:6px;background:var(--bg) center/cover no-repeat;flex:none;display:grid;place-items:center;font-style:normal}
+.fbx .fi span{flex:1;font-size:14px;overflow-wrap:anywhere}.fbx .fi b{cursor:pointer;width:36px;height:36px;display:grid;place-items:center;font-size:20px}
+.fbx .pks{display:flex;gap:8px}.fbx .pick{flex:1;min-height:56px;margin:0}
 </style>
 <section id="vVilla" class="hide">
-  <div class="seg" id="seg"><button data-mode="build" data-t="build">Стройка</button><button data-mode="accept" data-t="accept">Приёмка</button></div>
+  <div id="holdTop"></div>
+  <div class="seg" id="seg"><button data-mode="build" data-t="build">Стройка</button><button data-mode="accept" data-t="accept">Приёмка</button><button data-mode="design" data-t="design">Проект</button></div>
   <div style="display:flex;justify-content:flex-end;gap:18px;margin:-6px 0 4px"><button class="lnk hide" id="vPlan"></button><button class="lnk" id="vPdf">📄 PDF</button></div>
   <div id="pBuild">
     <div class="dl" id="buildList"></div>
     <button class="lnk" id="toggleClosed"></button>
+    <div id="holdBot"></div>
   </div>
   <div id="pAccept"></div>
+  <div id="pDesign"></div>
 </section>
 
 <style>
@@ -176,6 +194,7 @@ th{font-size:12px;color:var(--mute);font-weight:600}
 tr.click{cursor:pointer}
 </style>
 <section id="vSummary" class="hide"></section>
+<section id="vDesign" class="hide"></section>
 
 <style>
 body.board main{max-width:1600px}
@@ -236,7 +255,7 @@ body.board main{max-width:1600px}
 </style>
 <div id="pv" class="pv hide"><div class="pvb"><b id="pvT"></b><span id="pvF" style="display:flex;gap:6px"></span><button id="pvZ">＋</button><button id="pvX">✕</button></div><div class="pvs" id="pvS"><img id="pvI" alt=""></div></div>
 <div id="toast" class="toast hide"></div>
-<nav class="tabs hide" id="tabs"><button data-tab="villas" data-t="villas">Объекты</button><button data-tab="summary" data-t="summary">Сводка</button><button class="wide" data-tab="board" data-t="board">Планёрка</button><button data-tab="logout" data-t="logout">Выйти</button></nav>
+<nav class="tabs hide" id="tabs"><button data-tab="villas" data-t="villas">Объекты</button><button data-tab="design" data-t="designTab">Вопросы</button><button data-tab="summary" data-t="summary">Сводка</button><button class="wide" data-tab="board" data-t="board">Планёрка</button><button data-tab="logout" data-t="logout">Выйти</button></nav>
 <button class="fab hide" id="fab"></button>
 
 <script>
@@ -250,7 +269,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const T={ru:{appName:'Дефекты объектов',login:'Вход',name:'Имя',pin:'PIN-код',enter:'Войти',badPin:'Неверное имя или PIN',
+const T={ru:{appName:'Redwood Site',login:'Вход',name:'Имя',pin:'PIN-код',enter:'Войти',badPin:'Неверное имя или PIN',
 demo:'Демо-режим: всё хранится только на этом устройстве. PIN для всех — 1111.',villas:'Объекты',summary:'Сводка',logout:'Выйти',search:'Поиск объекта',all:'Все',
 Build:'Стройка',Acceptance:'Приёмка','Handed over':'Сдана',build:'Стройка',accept:'Приёмка',Check:'Проверка','In progress':'В процессе',Done:'Выполнено',Cancelled:'Отменено',openN:'открытых',resp:'Ответственный',toWork:'В работу',fixedToCheck:'Исправлено → на проверку',returnWork:'Вернуть в работу',cancelD:'Отменить',fx:'исправлено',newD:'Новые, на проверке',awaitFix:'Исправлены, ждут приёмки',inWork:'В работе',byResp:'По ответственным',verifyNote:'Принять или отменить может только автор замечания',
 addDefect:'+ Дефект',newDefect:'Новый дефект',takePhoto:'📷 Снять',fromGal:'🖼 Из галереи',fromFiles:'🖼 Выбрать фото',badPhoto:'Фото не читается. Попробуйте JPG или PNG',maxPhoto:'Можно не больше {n} фото',addPhoto:'+ Фото',pdfMaking:'Готовлю PDF с фото… это может занять до минуты',pdfReady:'PDF готов',sendPdf:'📤 Отправить PDF',openPdf:'Открыть PDF',pdfFail:'Не удалось сделать PDF. Проверьте интернет и попробуйте ещё раз',pdfUnsent:'Часть изменений ещё не отправлена на сервер и в PDF не попала',needNet:'Нужен интернет',share:'📤 Поделиться',shareReady:'📤 Отправить',preparing:'Готовлю фото…',copied:'Текст скопирован',colPh:'Фото',pdfTitle:'Замечания',pdfItems:'шт.',plan:'🗺 План',planType:'Тип',floor:'этаж',zMore:'Снаружи и прочее',contractor:'Подрядчик',allCon:'Все подрядчики',noCon:'Без подрядчика',desc:'Что не так',descPh:'Коротко: что и где',zone:'Где',save:'Сохранить',cancel:'Отмена',close:'Закрыть',
@@ -264,8 +283,12 @@ total:'Всего дефектов',awaiting:'Ждут проверки',older14
 villa:'Объект',progress:'Приёмка',noRight:'Нет прав для этого действия',reopenAccept:'Вернуть в приёмку',
 sample:'Демо-данные для примера. В рабочей версии объекты и люди берутся из Google-таблицы.',by:'Автор',fixedBy:'Исправил',closedBy:'Закрыл',
 role_admin:'Админ',role_builder:'Construction team',role_architect:'Architecture team',role_contractor:'Подрядчик',syncErr:'Ошибка связи с сервером',itemCtx:'Пункт чек-листа',
-zones:['Гостиная','Кухня','Мастер-спальня','Спальня 1','Спальня 2','Спальня 3','Санузел','Терраса','Бассейн','Кровля','Фасад','Придомовая территория','Техпомещение','Другое'],days:'дн.',pushAsk:'Вы главный ответственный: {v}. Включите уведомления о новых замечаниях и смене статусов.',pushBtn:'Включить уведомления',pushOk:'Уведомления включены',pushNo:'Этот телефон не поддерживает уведомления. На iPhone сначала добавьте приложение на экран «Домой».',pushDenied:'Уведомления запрещены в настройках браузера',board:'Планёрка',lead:'Главный',allObj:'Все объекты',allResp:'Все ответственные',fOpen:'Открытые',fClosed:'Закрытые',colDef:'Замечание',colBy:'Автор',colAge:'Дней',colSt:'Статус',boardHint:'Нажмите на строку, чтобы открыть замечание'},
-en:{appName:'Site Defects',login:'Sign in',name:'Name',pin:'PIN',enter:'Sign in',badPin:'Wrong name or PIN',
+zones:['Гостиная','Кухня','Мастер-спальня','Спальня 1','Спальня 2','Спальня 3','Санузел','Терраса','Бассейн','Кровля','Фасад','Придомовая территория','Техпомещение','Другое'],days:'дн.',pushAsk:'Вы главный ответственный: {v}. Включите уведомления о новых замечаниях и смене статусов.',pushBtn:'Включить уведомления',pushOk:'Уведомления включены',pushNo:'Этот телефон не поддерживает уведомления. На iPhone сначала добавьте приложение на экран «Домой».',pushDenied:'Уведомления запрещены в настройках браузера',board:'Планёрка',lead:'Главный',allObj:'Все объекты',allResp:'Все ответственные',fOpen:'Открытые',fClosed:'Закрытые',colDef:'Замечание',colBy:'Автор',colAge:'Дней',colSt:'Статус',boardHint:'Нажмите на строку, чтобы открыть замечание',
+'On hold':'On hold',holdNote:'Объект на паузе (On hold): его нет в общем списке. Замечания и вопросы сохраняются.',toHold:'⏸ Поставить на паузу (On hold)',toHoldAsk:'Поставить {v} на паузу?',toHoldNote:'Объект уйдёт из общего списка во вкладку On hold. Замечания, чек-лист и вопросы сохранятся.',holdBtn:'На паузу',fromHold:'▶ Вернуть в стройку',fromHoldAsk:'Вернуть {v} в стройку?',fromHoldNote:'Объект снова появится в общем списке.',holdAcc:'Объект на паузе. Чтобы начать приёмку, сначала верните его в стройку.',
+design:'Проект',designTab:'Вопросы',dTitle:'Вопросы к проекту',addQ:'+ Вопрос',newQ:'Вопрос к проекту',Question:'Вопрос','Data request':'Запрос данных','Design comment':'Замечание к проекту',Open:'Ждёт ответа',Answered:'Есть ответ',Closed:'Закрыт',
+qText:'Вопрос',qPh:'Что нужно уточнить или прислать',qType:'Тип',qResp:'Кому (проектировщик)',due:'Нужен ответ до',overdue:'просрочен',fLate:'Просрочены',files:'Файлы и фото',addFile:'📎 Файл',addFiles:'📎 Выбрать файлы',fileBig:'Файл больше 10 МБ: {n}',maxFiles:'Не больше {n} файлов',
+reply:'Ответ',replyPh:'Ответ, уточнение или файл',send:'Отправить',closeQ:'Закрыть вопрос',reopenQ:'Открыть снова',noQ:'Вопросов нет',needQ:'Напишите текст или приложите файл',fMine:'Мои',fOpenQ:'Ждут ответа',fAns:'Есть ответ',fClosedQ:'Закрытые',showClosedQ:'Показать закрытые',hideClosedQ:'Скрыть закрытые',pickVilla:'Объект'},
+en:{appName:'Redwood Site',login:'Sign in',name:'Name',pin:'PIN',enter:'Sign in',badPin:'Wrong name or PIN',
 demo:'Demo mode: data stays on this device only. PIN for everyone is 1111.',villas:'Sites',summary:'Summary',logout:'Sign out',search:'Find site',all:'All',
 Build:'Construction',Acceptance:'Acceptance','Handed over':'Handed over',build:'Construction',accept:'Acceptance',Check:'Check','In progress':'In progress',Done:'Done',Cancelled:'Cancelled',openN:'open',resp:'Responsible',toWork:'Take into work',fixedToCheck:'Fixed → send for check',returnWork:'Back to work',cancelD:'Cancel',fx:'fixed',newD:'New, to check',awaitFix:'Fixed, awaiting acceptance',inWork:'In progress',byResp:'By responsible',verifyNote:'Only the author of the defect can accept or cancel',
 addDefect:'+ Defect',newDefect:'New defect',takePhoto:'📷 Take photo',fromGal:'🖼 From gallery',fromFiles:'🖼 Choose photos',badPhoto:'Cannot read this photo. Try JPG or PNG',maxPhoto:'No more than {n} photos',addPhoto:'+ Photo',pdfMaking:'Making PDF with photos… this can take up to a minute',pdfReady:'PDF is ready',sendPdf:'📤 Send PDF',openPdf:'Open PDF',pdfFail:'Could not make the PDF. Check the internet and try again',pdfUnsent:'Some changes are not sent to the server yet and are not in the PDF',needNet:'Internet is needed',share:'📤 Share',shareReady:'📤 Send',preparing:'Preparing photos…',copied:'Text copied',colPh:'Photo',pdfTitle:'Defects',pdfItems:'items',plan:'🗺 Plan',planType:'Type',floor:'floor',zMore:'Outside and other',contractor:'Contractor',allCon:'All contractors',noCon:'No contractor',desc:'What is wrong',descPh:'Short: what and where',zone:'Where',save:'Save',cancel:'Cancel',close:'Close',
@@ -279,7 +302,11 @@ total:'Total defects',awaiting:'Awaiting check',older14:'Open over 14 days',inAc
 villa:'Site',progress:'Acceptance',noRight:'Not allowed for your role',reopenAccept:'Back to acceptance',
 sample:'Sample data for the demo. The live version takes sites and people from the Google Sheet.',by:'By',fixedBy:'Fixed by',closedBy:'Closed by',
 role_admin:'Admin',role_builder:'Construction team',role_architect:'Architecture team',role_contractor:'Contractor',syncErr:'Server connection error',itemCtx:'Checklist item',
-zones:['Living room','Kitchen','Master bedroom','Bedroom 1','Bedroom 2','Bedroom 3','Bathroom','Terrace','Pool','Roof','Facade','Outdoor area','Technical room','Other'],days:'d',pushAsk:'You are the lead for: {v}. Turn on notifications about new defects and status changes.',pushBtn:'Turn on notifications',pushOk:'Notifications are on',pushNo:'This phone does not support notifications. On iPhone add the app to the Home Screen first.',pushDenied:'Notifications are blocked in browser settings',board:'Meeting',lead:'Lead',allObj:'All sites',allResp:'All responsible',fOpen:'Open',fClosed:'Closed',colDef:'Defect',colBy:'Author',colAge:'Days',colSt:'Status',boardHint:'Click a row to open the defect'}};
+zones:['Living room','Kitchen','Master bedroom','Bedroom 1','Bedroom 2','Bedroom 3','Bathroom','Terrace','Pool','Roof','Facade','Outdoor area','Technical room','Other'],days:'d',pushAsk:'You are the lead for: {v}. Turn on notifications about new defects and status changes.',pushBtn:'Turn on notifications',pushOk:'Notifications are on',pushNo:'This phone does not support notifications. On iPhone add the app to the Home Screen first.',pushDenied:'Notifications are blocked in browser settings',board:'Meeting',lead:'Lead',allObj:'All sites',allResp:'All responsible',fOpen:'Open',fClosed:'Closed',colDef:'Defect',colBy:'Author',colAge:'Days',colSt:'Status',boardHint:'Click a row to open the defect',
+'On hold':'On hold',holdNote:'This site is on hold: it is not in the main list. Defects and questions are kept.',toHold:'⏸ Put on hold',toHoldAsk:'Put {v} on hold?',toHoldNote:'The site moves from the main list to the On hold tab. Defects, checklist and questions are kept.',holdBtn:'Put on hold',fromHold:'▶ Back to construction',fromHoldAsk:'Return {v} to construction?',fromHoldNote:'The site will be back in the main list.',holdAcc:'This site is on hold. Return it to construction before starting acceptance.',
+design:'Design',designTab:'Design',dTitle:'Design issues',addQ:'+ Question',newQ:'Design question',Question:'Question','Data request':'Data request','Design comment':'Design comment',Open:'Waiting for answer',Answered:'Answered',Closed:'Closed',
+qText:'Question',qPh:'What needs to be clarified or sent',qType:'Type',qResp:'To (designer)',due:'Answer needed by',overdue:'overdue',fLate:'Overdue',files:'Files and photos',addFile:'📎 File',addFiles:'📎 Choose files',fileBig:'File is over 10 MB: {n}',maxFiles:'No more than {n} files',
+reply:'Reply',replyPh:'Reply, clarification or file',send:'Send',closeQ:'Close question',reopenQ:'Reopen',noQ:'No questions',needQ:'Write a text or attach a file',fMine:'Mine',fOpenQ:'Waiting',fAns:'Answered',fClosedQ:'Closed',showClosedQ:'Show closed',hideClosedQ:'Hide closed',pickVilla:'Site'}};
 let lang=LS.get('lang','ru');
 const t=k=>(T[lang][k]!==undefined?T[lang][k]:(T.ru[k]!==undefined?T.ru[k]:k));
 const secName=id=>{const s=CL.sections.find(x=>x[0]===id);return s?(lang==='ru'?s[2]:s[1]):t('unsorted')};
@@ -295,13 +322,14 @@ let users=LS.get('users',[]);
 let staff=LS.get('staff',[]); // кого можно назначить ответственным за приёмку
 let contr=LS.get('contr',[]); // подрядчики с листа Contractors
 let resp=LS.get('resp',[]); // ответственные с листа Responsible (+ пользователи), приходят с сервера
+let designers=LS.get('dsg',[]); // кому можно передать вопрос к проекту: Architecture team и админы
 const now=()=>new Date().toISOString();
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 function demoSeed(){
   const d=(n)=>new Date(Date.now()-n*864e5).toISOString();
   return {users:[{name:'Vladimir',role:'admin',pin:'1111'},{name:'Mhor',role:'builder',pin:'1111'},{name:'Architect',role:'architect',pin:'1111'},{name:'SLK',role:'contractor',pin:'1111'}],
-  villas:[{code:'A02',stage:'Build'},{code:'A05',stage:'Build'},{code:'B01',stage:'Acceptance'},{code:'B03',stage:'Handed over'},{code:'C02',stage:'Build'},{code:'C04',stage:'Build'},{code:'Infrastructure',stage:'Build'}],
+  villas:[{code:'A01',stage:'On hold'},{code:'A02',stage:'Build'},{code:'A05',stage:'Build'},{code:'B01',stage:'Acceptance'},{code:'B03',stage:'Handed over'},{code:'C02',stage:'Build'},{code:'C04',stage:'Build'},{code:'Infrastructure',stage:'Build'}],
   defects:[
    {id:'s1',villa:'C02',created:d(18),author:'Mhor',stage:'Build',section:'',item:'',zone:t('zones')[6],text:'Плитка в душе бухтит у трапа',status:'In progress',resp:'SLK',contractor:'SIB',photo:''},
    {id:'s2',villa:'C02',created:d(6),author:'Vladimir',stage:'Build',section:'',item:'',zone:t('zones')[10],text:'Трещина в штукатурке над окном спальни',status:'Check',resp:'SLK',photo:'',fixedBy:'SLK',fixedAt:d(1)},
@@ -309,9 +337,13 @@ function demoSeed(){
    {id:'s4',villa:'B01',created:d(2),author:'Vladimir',stage:'Acceptance',section:'roof',item:'roof-4',zone:t('zones')[9],text:'Молниеприёмник не подключен к токоотводу',status:'In progress',resp:'SLK',photo:''},
    {id:'s5',villa:'B01',created:d(25),author:'Mhor',stage:'Build',section:'',item:'',zone:t('zones')[1],text:'Скол на столешнице',status:'Check',resp:'TBD',photo:''},
    {id:'s6',villa:'A02',created:d(9),author:'Mhor',stage:'Build',section:'',item:'',zone:t('zones')[11],text:'Не убран строительный мусор у забора',status:'Done',resp:'SLK',photo:'',closedBy:'Mhor',closedAt:d(2)}],
-  acc:{B01:{'site-1':{st:'ok'},'site-2':{st:'ok'},'site-3':{st:'ok'},'roof-1':{st:'ok'},'roof-4':{st:'defect'}}}};
+  acc:{B01:{'site-1':{st:'ok'},'site-2':{st:'ok'},'site-3':{st:'ok'},'roof-1':{st:'ok'},'roof-4':{st:'defect'}}},
+  design:[{id:'q1',villa:'C02',created:d(4),author:'Mhor',type:'Question',text:'Высота парапета на кровле: 900 или 1100? На разрезе и на фасаде по-разному',resp:'Architect',due:new Date(Date.now()-864e5).toLocaleDateString('sv'),status:'Open',files:[]},
+   {id:'q2',villa:'C02',created:d(2),author:'SLK',type:'Data request',text:'Нужна схема раскладки плитки в мастер-санузле',resp:'Architect',due:'',status:'Answered',files:[]},
+   {id:'q3',villa:'A02',created:d(8),author:'Vladimir',type:'Design comment',text:'Дверь в техпомещение открывается на щит, предлагаю перевесить',resp:'TBD',due:'',status:'Closed',closedBy:'Vladimir',closedAt:d(1),files:[]}],
+  replies:[{id:'r1',issue:'q2',created:d(1),author:'Architect',text:'Схема в приложении, лист 12',files:[]}]};
 }
-if(DEMO){ if(!cache){const s=demoSeed();users=s.users;cache={villas:s.villas,defects:s.defects,acc:s.acc};LS.set('users',users);LS.set('cache',cache)} }
+if(DEMO){ if(!cache){const s=demoSeed();users=s.users;cache={villas:s.villas,defects:s.defects,acc:s.acc,design:s.design,replies:s.replies};LS.set('users',users);LS.set('cache',cache)} }
 const saveLS=()=>{LS.set('cache',cache);if(!LS.set('queue',queue))toast('⚠ '+t('memFull'))}; // демо и запасной вариант, если IndexedDB недоступна
 
 /* Память телефона — IndexedDB (в localStorage помещалось около 10 фото): kv.base = последние данные сервера, kv.auth = вход для досылки из sw.js,
@@ -349,7 +381,11 @@ async function call(action,body,ms){
 const auth=()=>({name:me&&me.name,pin:me&&me.pin});
 const isNetErr=e=>!navigator.onLine||e.name==='AbortError'||e.name==='TypeError'||/fetch|network|load failed|abort/i.test(e.message||'');
 
-function apply(op){
+const fixCache=()=>{if(cache){cache.design=cache.design||[];cache.replies=cache.replies||[]}}; // данные старой версии без вопросов к проекту
+function apply(op){ fixCache();
+  if(op.t==='dAdd'&&!cache.design.some(x=>x.id===op.d.id)) cache.design.push(Object.assign({status:'Open',closedBy:'',closedAt:''},op.d));
+  if(op.t==='dReply'&&!cache.replies.some(x=>x.id===op.r.id)){cache.replies.push(op.r); const i=cache.design.find(x=>x.id===op.r.issue); if(i&&i.status!=='Closed') i.status=i.author===op.r.author?'Open':'Answered'}
+  if(op.t==='dUpd'){const i=cache.design.find(x=>x.id===op.id); if(i) Object.assign(i,op.patch)}
   if(op.t==='add'&&!cache.defects.some(x=>x.id===op.d.id)) cache.defects.push(op.d);
   if(op.t==='upd'){const d=cache.defects.find(x=>x.id===op.id); if(d) Object.assign(d,op.patch)}
   if(op.t==='item'){const a=cache.acc[op.villa]=cache.acc[op.villa]||{}; a[op.item]=Object.assign({},a[op.item],op.v)}
@@ -376,12 +412,13 @@ async function flush(){
 }
 function drop(ks,data,store){seq++; queue=queue.filter(o=>ks.indexOf(o.k)<0); mergeServer(data,ks,store); render(); netBar()} // отправлено: убрать из очереди
 function mergeServer(data,ks,store){ // серверные данные + ещё не отправленные изменения поверх
-  cache={villas:data.villas,defects:data.defects,acc:data.acc};
+  cache={villas:data.villas,defects:data.defects,acc:data.acc,design:data.design||[],replies:data.replies||[]};
   if(db&&store) tx((kv,q)=>{kv.put(cache,'base');(ks||[]).forEach(k=>q.delete(k))}).catch(()=>{}); // копия снимается до наложения очереди
   queue.forEach(apply); if(!db) saveLS();
   if(data.resp){resp=data.resp;LS.set('resp',resp)}
   if(data.contractors){contr=data.contractors;LS.set('contr',contr)}
   if(data.staff){staff=data.staff;LS.set('staff',staff)}
+  if(data.designers){designers=data.designers;LS.set('dsg',designers)}
 }
 async function pull(loud){
   if(DEMO||!ready||!me||flushing) return;
@@ -419,7 +456,9 @@ async function enablePush(){
   }catch(e){toast('⚠ '+(e.message||e))}
 }
 // переход из уведомления: #v=КОД объекта
-function openFromHash(){const m=/^#v=(.+)$/.exec(location.hash); if(!m||!me||!cache) return; const c=decodeURIComponent(m[1]); if(cache.villas.some(v=>v.code===c)) go('villa',c)}
+// #v=КОД&d=ID — сразу открыть вопрос к проекту
+function openFromHash(){const m=/^#v=([^&]+)(?:&d=(.+))?$/.exec(location.hash); if(!m||!me||!cache) return; const c=decodeURIComponent(m[1]); if(!cache.villas.some(v=>v.code===c)) return;
+  go('villa',c); if(m[2]){const id=decodeURIComponent(m[2]); fixCache(); mode='design'; render(); if(cache.design.some(i=>i.id===id)) qSheet(id)}}
 addEventListener('hashchange',openFromHash);
 if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.sent&&ready&&me) return drop(e.data.sent,e.data.data); if(e.data&&e.data.open){location.hash=new URL(e.data.open).hash;openFromHash()}});
 setInterval(()=>{ if(!document.hidden) syncNow() },60000);
@@ -428,13 +467,13 @@ setInterval(()=>{ if(!document.hidden) syncNow() },60000);
 const can=a=>{const r=me&&me.role; if(r==='contractor') return a==='add'||a==='fix'||a==='work'; return true};
 
 /* ===== Навигация ===== */
-let view=me?(location.hash==='#board'?'board':'villas'):'login', villaCode=null, mode='build', showClosed=false, stageFilter='all';
+let view=me?(location.hash==='#board'?'board':location.hash==='#design'?'design':'villas'):'login', villaCode=null, mode='build', showClosed=false, stageFilter='all';
 /* «Назад» телефона закрывает по одному слою: план → карточка → объект → список (или сводка), а не всё приложение.
    Глубина экрана = номер записи в истории браузера: открыли слой — добавили запись, закрыли кнопкой — вернулись на запись назад. */
 let villaFrom='villas', navWait=0, navT;
 const shown=id=>!$(id).classList.contains('hide');
-const navUrl=()=>location.pathname+location.search+(view==='board'?'#board':'');
-const navDepth=()=>view==='login'?0:(view==='villa'?(villaFrom==='board'?2:1):view==='board'?1:0)+(shown('ov')?1:0)+(shown('pv')?1:0);
+const navUrl=()=>location.pathname+location.search+(view==='board'?'#board':view==='design'?'#design':'');
+const navDepth=()=>view==='login'?0:(view==='villa'?(villaFrom==='villas'?1:2):view==='board'||view==='design'?1:0)+(shown('ov')?1:0)+(shown('pv')?1:0);
 function navClose(){if(shown('pv')) $('pv').classList.add('hide'); else if(shown('ov')) closeSheet(); else go(view==='villa'?villaFrom:'villas')}
 function navSync(){clearTimeout(navT); navT=setTimeout(()=>{ if(navWait) return; const n=(history.state&&history.state.n)||0, d=navDepth();
   if(n>d){navWait=setTimeout(()=>{navWait=0;history.replaceState({n:navDepth()},'',navUrl())},700); history.go(d-n); return}
@@ -445,7 +484,7 @@ addEventListener('popstate',e=>{
   if(navWait){clearTimeout(navWait);navWait=0;return navSync()} // это мы сами убрали запись закрытого слоя
   if(/^#v=/.test(location.hash)) return; // объект из уведомления откроет openFromHash
   const n=(e.state&&e.state.n)||0; for(let i=0;i<9&&navDepth()>n;i++) navClose(); navSync()});
-function go(v,code){if(v==='villa'&&view!=='villa') villaFrom=view==='board'?'board':'villas'; view=v; if(code) villaCode=code; history.replaceState(history.state,'',navUrl()); if(v==='villa') mode='build'; /* основная вкладка — стройка */ scrollTo(0,0); render()}
+function go(v,code){if(v==='villa'&&view!=='villa') villaFrom=view==='board'||view==='design'?view:'villas'; view=v; if(code) villaCode=code; history.replaceState(history.state,'',navUrl()); if(v==='villa') mode='build'; /* основная вкладка — стройка */ scrollTo(0,0); render()}
 const villa=()=>cache&&cache.villas.find(v=>v.code===villaCode);
 const vDefects=c=>cache.defects.filter(d=>d.villa===c);
 const isOpen=d=>d.status==='Check'||d.status==='In progress';
@@ -474,12 +513,12 @@ function render(){
   document.documentElement.lang=lang; $('langBtn').textContent=lang==='ru'?'EN':'RU';
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
   document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));
-  ['vLogin','vVillas','vVilla','vSummary','vBoard'].forEach(id=>$(id).classList.add('hide'));
+  fixCache(); ['vLogin','vVillas','vVilla','vSummary','vBoard','vDesign'].forEach(id=>$(id).classList.add('hide'));
   document.body.classList.toggle('board',view==='board');
   $('back').classList.toggle('hide',view!=='villa');
   $('syncBtn').classList.toggle('hide',view==='login'||DEMO);
   $('tabs').classList.toggle('hide',view==='login');
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(view==='villa'?'villas':view)));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(view==='villa'?villaFrom:view)));
   $('fab').classList.add('hide');
   if(view==='login') return rLogin();
   if(!cache){$('ttl').textContent=t('appName');return}
@@ -487,6 +526,7 @@ function render(){
   if(view==='villa') rVilla();
   if(view==='summary') rSummary();
   if(view==='board') rBoard();
+  if(view==='design') rDesign();
 }
 
 function rLogin(){
@@ -504,13 +544,14 @@ $('lgGo').onclick=async()=>{
 
 function rVillas(){
   $('vVillas').classList.remove('hide'); $('ttl').innerHTML=esc(t('villas'))+`<small>${esc(me.name)} · ${esc(t('role_'+me.role))}</small>`;
-  const stages=['all','Build','Acceptance','Handed over'];
-  $('stageChips').innerHTML=stages.map(s=>`<button class="chip ${stageFilter===s?'on':''}" data-stage="${s}">${esc(s==='all'?t('all'):t(s))}</button>`).join('');
+  const stages=['all','Build','Acceptance','Handed over','On hold'], nh=cache.villas.filter(v=>v.stage==='On hold').length;
+  $('stageChips').innerHTML=stages.filter(s=>s!=='On hold'||nh).map(s=>`<button class="chip ${stageFilter===s?'on':''}" data-stage="${s}">${esc(s==='all'?t('all'):t(s))}${s==='On hold'?' · '+nh:''}</button>`).join('');
   const q=$('q').value.trim().toUpperCase();
-  const list=cache.villas.filter(v=>(stageFilter==='all'||v.stage===stageFilter)&&(!q||v.code.toUpperCase().includes(q)));
-  $('vgrid').innerHTML=list.map(v=>{const ds=vDefects(v.code);const o=ds.filter(isOpen).length,f=ds.filter(d=>d.status==='Check'&&d.fixedBy).length;
+  // «Все» — без объектов на паузе (On hold), они в своей вкладке; поиск находит любые
+  const list=cache.villas.filter(v=>(stageFilter==='all'?(v.stage!=='On hold'||q):v.stage===stageFilter)&&(!q||v.code.toUpperCase().includes(q)));
+  $('vgrid').innerHTML=list.map(v=>{const ds=vDefects(v.code);const o=ds.filter(isOpen).length,f=ds.filter(d=>d.status==='Check'&&d.fixedBy).length,nq=vIssues(v.code).filter(i=>i.status!=='Closed').length;
     return `<button class="vc" data-villa="${esc(v.code)}"><span class="plate${v.code.length>5?' long':''}">${esc(v.code)}</span><span class="badge b-${esc(v.stage.split(' ')[0])}">${esc(t(v.stage))}</span>${v.lead?`<span class="ld">👤 ${esc(v.lead)}</span>`:''}
-    <span class="cnt">${o?`<b>${o}</b> ${esc(t('openN'))}`:esc(t('noDefects'))}${f?` · ${f} ${esc(t('fx'))}`:''}</span></button>`}).join('')||`<div class="empty">—</div>`;
+    <span class="cnt">${o?`<b>${o}</b> ${esc(t('openN'))}`:esc(t('noDefects'))}${f?` · ${f} ${esc(t('fx'))}`:''}${nq?` · ❓ ${nq}`:''}</span></button>`}).join('')||`<div class="empty">—</div>`;
   $('sampleNote').classList.toggle('hide',!DEMO);
   const ml=myLead(), pc=$('pushCard');
   pc.classList.toggle('hide',!(pushReady()&&ml.length&&(Notification.permission!=='granted'||!LS.get('push_'+me.name,0))));
@@ -528,10 +569,15 @@ function rVilla(){
   const v=villa(); if(!v) return go('villas');
   $('vVilla').classList.remove('hide'); $('vPlan').textContent=t('plan'); $('vPlan').classList.toggle('hide',!planOf(v.code)); $('ttl').innerHTML=`${esc(v.code)}<small>${esc(t(v.stage))}${v.lead?' · 👤 '+esc(v.lead):''}</small>`;
   document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
-  $('pBuild').classList.toggle('hide',mode!=='build'); $('pAccept').classList.toggle('hide',mode!=='accept');
+  $('pBuild').classList.toggle('hide',mode!=='build'); $('pAccept').classList.toggle('hide',mode!=='accept'); $('pDesign').classList.toggle('hide',mode!=='design'); $('vPdf').classList.toggle('hide',mode==='design');
+  const nq=vIssues(v.code).filter(i=>i.status!=='Closed').length; $('seg').querySelector('[data-mode=design]').textContent=t('design')+(nq?' · '+nq:'');
+  const mgr=isMgr(v), hold=v.stage==='On hold';
+  $('holdTop').innerHTML=hold?`<div class="hold"><p style="margin:0">⏸ ${esc(t('holdNote'))}</p>${mgr?`<button class="btn" style="margin-top:10px" data-act="fromHold">${esc(t('fromHold'))}</button>`:''}</div>`:'';
+  $('holdBot').innerHTML=mgr&&v.stage==='Build'?`<button class="lnk" style="color:var(--mute)" data-act="toHold">${esc(t('toHold'))}</button>`:'';
   const fab=$('fab');
+  if(mode==='design') return rVDesign(v);
   if(mode==='build'){
-    const ds=vDefects(v.code).filter(d=>!d.item||v.stage==='Build').sort((a,b)=>(!isOpen(a))-(!isOpen(b))||b.created.localeCompare(a.created));
+    const ds=vDefects(v.code).filter(d=>!d.item||v.stage==='Build'||hold).sort((a,b)=>(!isOpen(a))-(!isOpen(b))||b.created.localeCompare(a.created));
     const shown=showClosed?ds:ds.filter(isOpen);
     $('buildList').innerHTML=shown.map(dCard).join('')||`<div class="empty">${esc(t('noDefects'))}</div>`;
     const nc=ds.length-ds.filter(isOpen).length;
@@ -567,6 +613,7 @@ function itemRespSheet(v,id){const sec=accOf(v,id.split('-')[0]).resp||'';
     if(b.dataset.ask==='yes'){doOp({t:'accResp',villa:v.code,map:{[id]:val}});toast(t('saved'))}}}
 function rAccept(v){
   const el=$('pAccept'), mgr=isMgr(v);
+  if(v.stage==='On hold'){el.innerHTML=`<div class="card"><p style="margin:0">${esc(t('holdAcc'))}</p></div>`;return}
   if(v.stage==='Build'){
     el.innerHTML=`<div class="card"><p style="margin:0 0 14px">${esc(t('startAcceptHint'))}</p>${mgr?`<button class="btn acc" data-act="startAcc">${esc(t('startAccept'))}</button>`:`<p class="note">${esc(t('startMgr'))}</p>`}</div>`;
     return;
@@ -604,7 +651,7 @@ function rSummary(){
   const old=ds.filter(d=>isOpen(d)&&age(d)>=14);
   let h=`<div class="tiles"><div class="tile"><b style="color:var(--bad)">${nw.length}</b><span>${esc(t('newD'))}</span></div><div class="tile"><b style="color:#1a3fa0">${wk.length}</b><span>${esc(t('inWork'))}</span></div><div class="tile"><b style="color:var(--warn)">${fx.length}</b><span>${esc(t('awaitFix'))}</span></div><div class="tile"><b>${old.length}</b><span>${esc(t('older14'))}</span></div></div>`;
   h+=`<h2 class="h">${esc(t('byVilla'))}</h2><table><thead><tr><th>${esc(t('villa'))}</th><th>${esc(t('Check'))}</th><th>${esc(t('In progress'))}</th><th>${esc(t('Done'))}</th><th>${esc(t('progress'))}</th></tr></thead><tbody>`+
-  cache.villas.map(v=>{const vd=vDefects(v.code);const a=cache.acc[v.code]||{};const dn=ITEMS.filter(i=>a[i.id]&&a[i.id].st).length;
+  cache.villas.filter(v=>v.stage!=='On hold').map(v=>{const vd=vDefects(v.code);const a=cache.acc[v.code]||{};const dn=ITEMS.filter(i=>a[i.id]&&a[i.id].st).length;
     return `<tr class="click" data-villa="${esc(v.code)}"><td><b>${esc(v.code)}</b> <span class="mute" style="font-size:12px">${esc(t(v.stage))}</span></td><td style="color:var(--bad);font-weight:700">${vd.filter(d=>d.status==='Check').length||''}</td><td>${vd.filter(d=>d.status==='In progress').length||''}</td><td>${vd.filter(d=>d.status==='Done').length||''}</td><td>${v.stage==='Build'?'—':Math.round(dn/ITEMS.length*100)+'%'}</td></tr>`}).join('')+`</tbody></table>`;
   const byR={}; ds.filter(isOpen).forEach(d=>{const r=d.resp||'TBD';byR[r]=byR[r]||{c:0,w:0,o:0};d.status==='Check'?byR[r].c++:byR[r].w++;if(age(d)>=14)byR[r].o++});
   const rr=Object.entries(byR).sort((a,b)=>(b[1].c+b[1].w)-(a[1].c+a[1].w));
@@ -616,6 +663,95 @@ function rSummary(){
   if(DEMO) h+=`<p class="sample">${esc(t('sample'))}</p>`;
   el.innerHTML=h;
 }
+
+/* ===== Вопросы к проекту (Design issues): снизу вверх, от стройки и подрядчиков к проектировщикам ===== */
+const DTYPES=['Question','Data request','Design comment'], QI={Question:'❓','Data request':'📥','Design comment':'✏️'};
+const vIssues=c=>(cache.design||[]).filter(i=>i.villa===c);
+const reps=id=>(cache.replies||[]).filter(r=>r.issue===id).sort((a,b)=>String(a.created).localeCompare(String(b.created)));
+const today=()=>new Date().toLocaleDateString('sv'); // ГГГГ-ММ-ДД по часам телефона
+const late=i=>!!i.due&&i.status!=='Closed'&&i.due<today();
+const dueTxt=s=>{const p=String(s).split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:s};
+const qRank=i=>i.status==='Closed'?3:late(i)?0:i.status==='Open'?1:2;
+const qSort=(a,b)=>qRank(a)-qRank(b)||String(b.created).localeCompare(String(a.created));
+const isImg=f=>/^image\//.test(f.m||'');
+const fUrl=f=>'https://drive.google.com/file/d/'+encodeURIComponent(f.id)+'/view';
+const dsgList=()=>(!DEMO&&designers.length)?designers:users.filter(u=>u.role==='architect'||u.role==='admin').map(u=>u.name);
+const dsgOpts=sel=>{const l=['TBD'].concat(dsgList()); if(sel&&l.indexOf(sel)<0) l.push(sel); return l.map(n=>`<option value="${esc(n)}" ${n===(sel||'TBD')?'selected':''}>${esc(n)}</option>`).join('')};
+// файлы: картинки плиткой, документы списком; ещё не отправленные — из памяти телефона
+function filesHtml(fs){fs=fs||[]; if(!fs.length) return '';
+  const im=fs.filter(isImg), ot=fs.filter(f=>!isImg(f));
+  return (im.length?`<div class="fim">${im.map(f=>f.d?`<span style="background-image:url('${esc(f.d)}')"></span>`:`<a href="${esc(fUrl(f))}" target="_blank" rel="noopener" style="background-image:url('${esc(phUrl(f.id))}')"></a>`).join('')}</div>`:'')+
+    (ot.length?`<div class="fl">${ot.map(f=>f.d?`<span class="f">📄 ${esc(f.n)} ⏳</span>`:`<a class="f" href="${esc(fUrl(f))}" target="_blank" rel="noopener">📄 ${esc(f.n)}</a>`).join('')}</div>`:'')}
+// выбор файлов: фото уменьшаются как у замечаний, документы (PDF, Word, Excel…) — как есть, до 10 МБ
+const MAXF=5, FMAX=10*1024*1024;
+const readUrl=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(f)});
+function fileBox(host,btn){const l=[]; let busy=0;
+  const draw=()=>{const inp=(txt,attr)=>`<label class="pick"><span>${esc(t(txt))}</span><input type="file" ${attr}></label>`;
+    host.innerHTML=l.map((f,i)=>`<div class="fi"><i style="${isImg(f)?`background-image:url('${esc(f.d)}')`:''}">${isImg(f)?'':'📄'}</i><span>${esc(f.n)}</span><b data-rm="${i}">×</b></div>`).join('')+
+      (l.length<MAXF?`<div class="pks">${DESK?'':inp('takePhoto','accept="image/*" capture="environment"')}${inp(DESK?'addFiles':'addFile','multiple')}</div>`:'');
+    host.querySelectorAll('input').forEach(x=>x.onchange=()=>take([...x.files]))};
+  const take=async fs=>{if(!fs.length||busy) return; busy=1; if(btn) btn.disabled=true; const over=fs.length>MAXF-l.length;
+    for(const f of fs.slice(0,MAXF-l.length)){
+      try{ if(/^image\//.test(f.type)&&!/svg/.test(f.type)){ try{l.push({n:(f.name||'photo').replace(/\.[^.]+$/,'')+'.jpg',m:'image/jpeg',d:await shrink(f,1600,.8)});continue}catch(e){} }
+        if(f.size>FMAX){toast(t('fileBig').replace('{n}',f.name));continue}
+        l.push({n:f.name||'file',m:f.type||'application/octet-stream',d:await readUrl(f)}) }catch(e){toast(t('badPhoto'))} }
+    busy=0; if(btn) btn.disabled=false; draw(); if(over) toast(t('maxFiles').replace('{n}',MAXF))};
+  host.onclick=e=>{const b=e.target.closest('[data-rm]'); if(!b||busy) return; e.preventDefault(); l.splice(+b.dataset.rm,1); draw()};
+  draw(); return l}
+function qCard(i,showV){const im=(i.files||[]).find(isImg), p=im?(im.d||phUrl(im.id)):'', n=reps(i.id).length, fc=(i.files||[]).length;
+  return `<button class="dc" data-iss="${esc(i.id)}"><span class="th" style="${p?`background-image:url('${esc(p)}')`:''}">${p?'':QI[i.type]||'❓'}</span>
+  <span class="tx"><span class="d1">${showV?`<b>${esc(i.villa)}</b> · `:''}${esc(i.text||'—')}</span><span class="d2">${esc(t(i.type))} · ${esc(i.author)} · ${esc(fmt(i.created))}${fc?' · 📎 '+fc:''}${n?' · 💬 '+n:''}</span>
+  <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="st s-${esc(i.status)}">${esc(t(i.status))}</span><span class="resp ${!i.resp||i.resp==='TBD'?'tbd':''}">→ ${esc(i.resp||'TBD')}</span>${i.due?`<span class="resp ${late(i)?'tbd':''}">⏰ ${esc(dueTxt(i.due))}${late(i)?' · '+esc(t('overdue')):''}</span>`:''}</span></span></button>`}
+let showClosedQ=false, qf=null;
+function rVDesign(v){const is=vIssues(v.code).sort(qSort), op=is.filter(i=>i.status!=='Closed'), nc=is.length-op.length;
+  $('pDesign').innerHTML=`<div class="dl">${(showClosedQ?is:op).map(i=>qCard(i)).join('')||`<div class="empty">${esc(t('noQ'))}</div>`}</div>${nc?`<button class="lnk" data-act="togQ">${esc(showClosedQ?t('hideClosedQ'):t('showClosedQ')+' ('+nc+')')}</button>`:''}`;
+  const fab=$('fab'); fab.textContent=t('addQ'); fab.classList.remove('hide'); fab.onclick=()=>qAddSheet(v.code)}
+// вкладка «Вопросы»: все объекты; проектировщику сразу показываются его вопросы
+function rDesign(){
+  const el=$('vDesign'); el.classList.remove('hide'); $('ttl').innerHTML=esc(t('dTitle'))+`<small>${esc(me.name)} · ${esc(t('role_'+me.role))}</small>`;
+  if(!qf) qf=me.role==='architect'?'mine':'open';
+  const all=cache.design, F={mine:i=>i.status!=='Closed'&&(i.resp===me.name||i.author===me.name),open:i=>i.status==='Open',ans:i=>i.status==='Answered',late:late,closed:i=>i.status==='Closed',all:()=>true};
+  const list=all.filter(F[qf]).sort(qSort), by={}; list.forEach(i=>(by[i.villa]=by[i.villa]||[]).push(i));
+  const ord=cache.villas.map(v=>v.code).filter(c=>by[c]).concat(Object.keys(by).filter(c=>!cache.villas.some(v=>v.code===c)));
+  el.innerHTML=`<div class="chips">${[['mine','fMine'],['open','fOpenQ'],['ans','fAns'],['late','fLate'],['closed','fClosedQ'],['all','all']].map(([k,l])=>`<button class="chip ${qf===k?'on':''}" data-qf="${k}">${esc(t(l))} · ${all.filter(F[k]).length}</button>`).join('')}</div>`+
+    (ord.length?ord.map(c=>{const v=cache.villas.find(x=>x.code===c);return `<h2 class="h">${esc(c)} <span class="mute" style="font-size:13px;font-weight:600">${v?esc(t(v.stage)):''}</span></h2><div class="dl">${by[c].map(i=>qCard(i)).join('')}</div>`}).join(''):`<div class="empty">${esc(t('noQ'))}</div>`);
+  const fab=$('fab'); fab.textContent=t('addQ'); fab.classList.remove('hide'); fab.onclick=()=>qAddSheet('')}
+function qAddSheet(code){
+  let type='Question';
+  sheet(`<h3>${esc(t('newQ'))}${code?' · '+esc(code):''}</h3>
+  ${code?'':`<label class="field"><span>${esc(t('pickVilla'))}</span><select class="in" id="qv">${cache.villas.filter(v=>v.stage!=='On hold').concat(cache.villas.filter(v=>v.stage==='On hold')).map(v=>`<option value="${esc(v.code)}">${esc(v.code)}${v.stage==='On hold'?' · On hold':''}</option>`).join('')}</select></label>`}
+  <div class="field"><span class="mute" style="font-size:13px">${esc(t('qType'))}</span><div class="chips" id="qt" style="flex-wrap:wrap">${DTYPES.map(x=>`<button class="chip ${x===type?'on':''}" data-qt="${x}">${QI[x]} ${esc(t(x))}</button>`).join('')}</div></div>
+  <label class="field"><span>${esc(t('qText'))}</span><textarea class="in" id="qx" placeholder="${esc(t('qPh'))}"></textarea></label>
+  <div class="field"><span class="mute" style="font-size:13px">${esc(t('files'))}</span><div class="fbx" id="qf" style="margin:6px 0 0"></div></div>
+  <label class="field"><span>${esc(t('qResp'))}</span><select class="in" id="qr">${dsgOpts('TBD')}</select></label>
+  <label class="field"><span>${esc(t('due'))}</span><input class="in" type="date" id="qd" min="${today()}"></label>
+  <div class="row"><button class="btn ghost" data-act="cancel">${esc(t('cancel'))}</button><button class="btn acc" id="qs">${esc(t('save'))}</button></div><p class="err" id="qErr"></p>`);
+  const files=fileBox($('qf'),$('qs'));
+  $('qt').onclick=e=>{const b=e.target.closest('[data-qt]'); if(!b) return; e.preventDefault(); type=b.dataset.qt; $('qt').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b))};
+  $('qs').onclick=()=>{const text=$('qx').value.trim(); if(!text&&!files.length){$('qErr').textContent=t('needQ');return}
+    doOp({t:'dAdd',d:{id:uid(),villa:code||$('qv').value,created:now(),author:me.name,type,text,resp:$('qr').value||'TBD',due:$('qd').value||'',status:'Open',files:files.slice()}});
+    closeSheet(); toast(t('saved'))}}
+// вопрос: переписка под ним; ответить может любой, закрыть и открыть снова — автор или админ
+function qSheet(id){
+  const i=cache.design.find(x=>x.id===id); if(!i) return;
+  const mng=me.role==='admin'||i.author===me.name, rs=reps(id), closed=i.status==='Closed';
+  sheet(`<h3>${esc(i.villa)} · <span class="st s-${esc(i.status)}">${esc(t(i.status))}</span></h3><p class="ctx">${QI[i.type]||''} ${esc(t(i.type))}</p>
+  <p style="margin:0 0 10px;font-size:17px;white-space:pre-wrap">${esc(i.text||'—')}</p>${filesHtml(i.files)}
+  <p class="meta">${esc(t('by'))}: ${esc(i.author)} · ${esc(fmt(i.created))}${i.closedBy?`<br>${esc(t('closedBy'))}: ${esc(i.closedBy)} · ${esc(fmt(i.closedAt))}`:''}</p>
+  ${me.role!=='contractor'?`<label class="field"><span>${esc(t('qResp'))}</span><select class="in" id="qr">${dsgOpts(i.resp)}</select></label>`:`<p class="meta">${esc(t('qResp'))}: <b>${esc(i.resp||'TBD')}</b></p>`}
+  ${mng?`<label class="field"><span>${esc(t('due'))}</span><input class="in" type="date" id="qd" value="${esc(i.due||'')}"></label>`:(i.due?`<p class="meta">${esc(t('due'))}: <b class="${late(i)?'resp tbd':''}">${esc(dueTxt(i.due))}</b></p>`:'')}
+  ${rs.length?`<div class="thr">${rs.map(r=>`<div class="rp ${r.author===me.name?'me':''}"><small>${esc(r.author)} · ${esc(fmt(r.created))}</small>${r.text?`<div style="white-space:pre-wrap">${esc(r.text)}</div>`:''}${filesHtml(r.files)}</div>`).join('')}</div>`:''}
+  ${closed?'':`<label class="field"><span>${esc(t('reply'))}</span><textarea class="in" id="rx" placeholder="${esc(t('replyPh'))}"></textarea></label><div class="fbx" id="rf"></div><button class="btn acc" data-act="send">${esc(t('send'))}</button><p class="err" id="rErr"></p>`}
+  ${mng?`<button class="btn ${closed?'ghost':'ok'}" style="margin-top:10px" data-act="${closed?'reopenQ':'closeQ'}">${esc(t(closed?'reopenQ':'closeQ'))}</button>`:''}
+  <button class="btn ghost" style="margin-top:10px" data-act="cancel">${esc(t('close'))}</button>`);
+  const rf=$('rf')?fileBox($('rf'),$('sh').querySelector('[data-act=send]')):[];
+  if($('qr')) $('qr').onchange=()=>{doOp({t:'dUpd',id,patch:{resp:$('qr').value}});toast(t('saved'))};
+  if($('qd')) $('qd').onchange=()=>{doOp({t:'dUpd',id,patch:{due:$('qd').value}});toast(t('saved'))};
+  $('sh').onclick=e=>{const a=e.target.closest('[data-act]'); if(!a) return;
+    if(a.dataset.act==='send'){const text=$('rx').value.trim(); if(!text&&!rf.length){$('rErr').textContent=t('needQ');return}
+      doOp({t:'dReply',r:{id:uid(),issue:id,created:now(),author:me.name,text,files:rf.slice()}}); qSheet(id); const th=$('sh').querySelector('.thr'); if(th) th.lastElementChild.scrollIntoView({block:'center'}); toast(t('saved'))}
+    if(a.dataset.act==='closeQ'){doOp({t:'dUpd',id,patch:{status:'Closed',closedBy:me.name,closedAt:now()}});closeSheet()}
+    if(a.dataset.act==='reopenQ'){doOp({t:'dUpd',id,patch:{status:'Open',closedBy:'',closedAt:''}});closeSheet()}}}
 
 /* ===== Планёрка: все замечания на большом экране, правки сразу уходят в таблицу ===== */
 const bf={villa:'',resp:'',con:'',st:'open',q:''}; let bList=[];
@@ -815,6 +951,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-villa],[data-def]'); if(!b||b.closest('#sh')&&!b.dataset.act) return;
   if(b.dataset.villa) return go('villa',b.dataset.villa);
   if(b.dataset.def) return defSheet(b.dataset.def);
+  if(b.dataset.iss) return qSheet(b.dataset.iss);
+  if(b.dataset.qf){qf=b.dataset.qf;return render()}
   if(b.dataset.stage){stageFilter=b.dataset.stage;return render()}
   if(b.dataset.mode){mode=b.dataset.mode;return render()}
   if(b.dataset.tab){if(b.dataset.tab==='logout'){me=null;LS.set('me',null);if(db)tx(kv=>kv.delete('auth')).catch(()=>{});view='login';loadUsers();return render()} return go(b.dataset.tab)}
@@ -832,6 +970,9 @@ document.addEventListener('click',e=>{
   if(a==='startAcc') return respSheet(villa(),true);
   if(a==='accResp') return respSheet(villa(),false);
   if(a==='toBuild') return askStage('toBuildAsk','toBuildNote','toBuild',()=>{mode='build';doOp({t:'stage',villa:villaCode,stage:'Build'});toast(t('saved'))});
+  if(a==='togQ'){showClosedQ=!showClosedQ;return render()}
+  if(a==='toHold') return askStage('toHoldAsk','toHoldNote','holdBtn',()=>{doOp({t:'stage',villa:villaCode,stage:'On hold'});toast(t('saved'))});
+  if(a==='fromHold') return askStage('fromHoldAsk','fromHoldNote','fromHold',()=>{doOp({t:'stage',villa:villaCode,stage:'Build'});toast(t('saved'))});
   if(a==='finish'){doOp({t:'stage',villa:villaCode,stage:'Handed over'});toast(t('finished'));return}
   if(a==='reAcc'){doOp({t:'stage',villa:villaCode,stage:'Acceptance'});return}
 });
