@@ -1,6 +1,6 @@
 // Оболочка приложения открывается из памяти телефона сразу, без ожидания сети; обновление приходит фоном.
 // Данные: неотправленные изменения лежат в IndexedDB (очередь q); когда появляется связь, Android досылает их и при закрытом приложении.
-const C = 'defects-v27', CP = 'defects-plans-1'; // C менять при каждом выпуске; CP — только если изменились картинки планов
+const C = 'defects-v28', CP = 'defects-plans-1'; // C менять при каждом выпуске; CP — только если изменились картинки планов
 const API_URL = "https://script.google.com/macros/s/AKfycbz6fPa43GKA3p-rnbar5WzQa2ulKbfS0eB6Hfbe7Mn9S_VAXk_jkUQMqmex7GgTqhEV/exec";
 const SHELL = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 const PLANS = ['./plans/A-1.jpg', './plans/A-2.jpg', './plans/B.jpg', './plans/C.jpg'];  // планы вилл — для работы без сети

@@ -426,7 +426,7 @@ async function pull(loud){
   if(DEMO||!ready||!me||flushing) return;
   if(!navigator.onLine){ if(loud) toast(t('noNet')); return }
   if(pulling) return; pulling=true; const s=seq, who=me.name;
-  try{ const j=await call('sync',{auth:auth()},30000); lastPull=Date.now(); if(s===seq&&me&&me.name===who){mergeServer(j.data,null,true);render()} }
+  try{ const j=await call('sync',{auth:auth()},30000); lastPull=Date.now(); pushRefresh(); if(s===seq&&me&&me.name===who){mergeServer(j.data,null,true);render()} }
   catch(e){ if(!isNetErr(e)) toast(t('syncErr')); else if(loud) toast(t('noNet')) }
   pulling=false; netBar();
 }
@@ -444,17 +444,26 @@ const VAPID='BJfEF2xoLUrdc11Q7gPcfmOK0E21S-7_K6l_M9pgG62NKLD4MTQawssVeBqjzNyt-8J
 const pushReady=()=>!DEMO&&!!FB.projectId&&!!VAPID&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const myLead=()=>me&&cache?cache.villas.filter(v=>v.lead===me.name).map(v=>v.code):[];
 const loadJs=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('load '+src));document.head.appendChild(e)});
-async function enablePush(){
-  try{
-    if(!pushReady()) throw new Error(t('pushNo'));
-    if(await Notification.requestPermission()!=='granted') throw new Error(t('pushDenied'));
+async function pushToken(){ // адрес этого телефона для уведомлений → на сервер
     if(!window.firebase){await loadJs('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');await loadJs('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js')}
     if(!firebase.apps.length) firebase.initializeApp(FB);
     const reg=await navigator.serviceWorker.ready;
     const token=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});
     if(!token) throw new Error(t('pushNo'));
-    await call('push',{auth:auth(),token,lang});
-    LS.set('push_'+me.name,1); toast(t('pushOk')); render();
+    const who=me.name; await call('push',{auth:auth(),token,lang}); LS.set('push_'+who,Date.now());
+}
+// подписка телефона может слететь (сервер её тогда убирает), а разрешение остаётся: раз в сутки тихо отправляем адрес заново
+let pushBusy=false;
+async function pushRefresh(){
+  if(pushBusy||!me||!ready||!navigator.onLine||!pushReady()||Notification.permission!=='granted') return;
+  const at=LS.get('push_'+me.name,0); if(!at||Date.now()-at<864e5) return;
+  pushBusy=true; try{await pushToken()}catch(e){} pushBusy=false;
+}
+async function enablePush(){
+  try{
+    if(!pushReady()) throw new Error(t('pushNo'));
+    if(await Notification.requestPermission()!=='granted') throw new Error(t('pushDenied'));
+    await pushToken(); toast(t('pushOk')); render();
   }catch(e){toast('⚠ '+(e.message||e))}
 }
 // переход из уведомления: #v=КОД объекта
