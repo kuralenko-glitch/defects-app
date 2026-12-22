@@ -1,6 +1,6 @@
 // Оболочка приложения открывается из памяти телефона сразу, без ожидания сети; обновление приходит фоном.
 // Данные: неотправленные изменения лежат в IndexedDB (очередь q); когда появляется связь, Android досылает их и при закрытом приложении.
-const C = 'defects-v26', CP = 'defects-plans-1'; // C менять при каждом выпуске; CP — только если изменились картинки планов
+const C = 'defects-v27', CP = 'defects-plans-1'; // C менять при каждом выпуске; CP — только если изменились картинки планов
 const API_URL = "https://script.google.com/macros/s/AKfycbz6fPa43GKA3p-rnbar5WzQa2ulKbfS0eB6Hfbe7Mn9S_VAXk_jkUQMqmex7GgTqhEV/exec";
 const SHELL = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 const PLANS = ['./plans/A-1.jpg', './plans/A-2.jpg', './plans/B.jpg', './plans/C.jpg'];  // планы вилл — для работы без сети
@@ -53,7 +53,7 @@ async function send_() {
       if (!j.ok) throw new Error(j.error || 'error');
       const sent = ops.map(o => o.k);
       await new Promise((ok, no) => { const w = db.transaction(['kv', 'q'], 'readwrite');
-        w.objectStore('kv').put({ villas: j.data.villas, defects: j.data.defects, acc: j.data.acc }, 'base'); sent.forEach(k => w.objectStore('q').delete(k));
+        w.objectStore('kv').put({ villas: j.data.villas, defects: j.data.defects, acc: j.data.acc, design: j.data.design || [], replies: j.data.replies || [] }, 'base'); sent.forEach(k => w.objectStore('q').delete(k));
         w.oncomplete = ok; w.onerror = w.onabort = () => no(w.error); });
       (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).forEach(c => c.postMessage({ sent, data: j.data }));
     }
@@ -65,8 +65,8 @@ self.addEventListener('sync', e => { if (e.tag === 'send') e.waitUntil(self.navi
 self.addEventListener('push', e => {
   let p = {}; try { p = e.data ? e.data.json() : {}; } catch (x) {}
   const d = p.data || p;
-  e.waitUntil(self.registration.showNotification(d.title || 'Дефекты объектов', {
-    body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || undefined, data: { url: d.url || './' }
+  e.waitUntil(self.registration.showNotification(d.title || 'Redwood Site', {
+    body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || undefined, renotify: !!d.tag, data: { url: d.url || './' }
   }));
 });
 self.addEventListener('notificationclick', e => {
